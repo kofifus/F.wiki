@@ -12,6 +12,12 @@ That is it once constructed:
 * `operator!=(o1, o2)` always returns the same as `!object.Equals(o1, o2)`
 * `GetHashCode()` always return the same value
 
-Note that `FData` objects can have non-public mutable fields/properties (not readonly) fields as well as properties with non-public setters as well as properties with public getters but non-public setters.  
+Note that `FData` objects can have non-public mutable (not readonly) fields as well as properties with non-public setters. This is often used to cache values the first time they are calculated (an example is the hash code cached by `FData` itself). In this case care should be taked the type still abides by the `FData` contract above.
+
+In addition to all types deriving from `FData`, the following core types stand by the `FData` contract (immutable with value semantics) and are therefore considered by the framework as `FData`: `byte`, `sbyte`, `short`, `int`, `long`, `ushort`, `uint`, `ulong`, `char`, `float`, `double`, `decimal`, `bool`, `string`, `DateTime`, `TimeSpan`, `DateTimeOffset`, `DBNull`, `Guid`, `Uri`, `Version`, `void`, `Enum`, `Tuple` and `Delegate`. To determine if a type is `FData` use `FData.IsFData(Type)`.
+
+
+      
+  
 
 
