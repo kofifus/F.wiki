@@ -1,7 +1,7 @@
-**FData** is the abstract base class of all Data types/objects.
+**FData** - Immutable data types with value semantics.
 <br/><br/>
 
-By Deriving from `FData` a type declares that it is immutable with value semantics.
+An `FData` type declares that it is immutable with value semantics.
 That is it once constructed: 
 * all public fields always return the same values
 * all public properties always return the same values
@@ -17,7 +17,7 @@ That is it once constructed:
 Note that `FData` objects can have non-public mutable (not readonly) fields as well as properties with non-public setters. This is often used to cache values the first time they are calculated (an example is the hash code cached by `FData` itself). In this case care should be taked the type still abides by the `FData` contract above.
 <br/><br/>
 
-In addition to all types deriving from `FData` (`FRecord`, `FList`, etc), the following core types stand by the `FData` contract (immutable with value semantics) and are therefore considered by the framework as `FData`: `byte`, `sbyte`, `short`, `int`, `long`, `ushort`, `uint`, `ulong`, `char`, `float`, `double`, `decimal`, `bool`, `string`, `DateTime`, `TimeSpan`, `DateTimeOffset`, `DBNull`, `Guid`, `Uri`, `Version`, `void`, `Enum`, `Tuple` and `Delegate`. To determine if a type is `FData` use `FData.IsFData(Type)`.
+In addition to all types deriving from `FData<T>` (`FRecord`, `FList`, etc), the following core types stand by the `FData` contract (immutable with value semantics) and are therefore considered by the framework as `FData`: `byte`, `sbyte`, `short`, `int`, `long`, `ushort`, `uint`, `ulong`, `char`, `float`, `double`, `decimal`, `bool`, `string`, `DateTime`, `TimeSpan`, `DateTimeOffset`, `DBNull`, `Guid`, `Uri`, `Version`, `void`, `Enum`, `Tuple` and `Delegate`. To determine if a type is `FData` use `FData.IsFData(Type)`.
 <br/><br/>
 
 While there should not be a need to derive new types from `FData` (`FWrapper` is designed for that). You can do so:
