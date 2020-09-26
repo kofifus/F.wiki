@@ -1,4 +1,4 @@
-**FData<T>** is the abstract base of `FData` types
+**Data<T>** is the abstract base of `Data` types
 <br/><br/>
 
 By deriving from `FData<T>` a type declares that it agrees to the `FData` contract (immutable with value semantics). 
