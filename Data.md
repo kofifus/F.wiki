@@ -23,8 +23,9 @@ You can add other types to this list by setting `Data.IsApprovedData`
 ***
 
 <br/>
+
 **Data** is also the name of a static class with the following members:
-<br/>
+
 `Data.AssertIsData()` - Should be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break 'F' rules (ie non static classes, records with mutable members etc)
 
 `IsApprovedData` - Can be set to a function that determines if `AssertIsData` should regard a type as Data without further checking. This is rarely needed.
