@@ -25,9 +25,26 @@ You can add other types to this list by setting `Data.IsApprovedData`
 
 `Data` is also the name of a static class with the following members:
 
-Data.AssertIsData() - Should be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break 'F' rules (ie non static classes, records with mutable members etc)
+`Data.AssertIsData()` - Should be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break 'F' rules (ie non static classes, records with mutable members etc)
 
+`IsApprovedData` - Can be set to a function that determines if `AssertIsData` should regard a type as Data without further checking. This is rarely needed.
 
-a single static function `FData.IsFData(Type)` which will return true iff a type is `FData` (deriving from `FData<T> or is one of the special basic/core types above). `F` is using `IsFData` for runtime type checks in Debug mode.
-  
+`IsWhitelisted` - Can be set to a function that determines if `AssertIsData` should ignore a type even though it is not Data. Exceptions will still be thrown if the type is used in records or as generic parameter (ie for `Seq`). Below is a typical example for an Asp.NET project:
+
+```
+      F.Data.IsWhitelisted = t => {
+        string fullName = (t.FullName ?? ""), baseFullName = (t.BaseType?.FullName ?? ""), ns = (t.Namespace ?? ""), name = (t.Name ?? ""), baseName = (t.BaseType?.Name ?? "");
+
+        return fullName == "DashServer.Areas.Identity.Pages.Account.LoginModel+InputModel"
+        || baseFullName == "Microsoft.AspNetCore.Mvc.RazorPages.PageModel"
+        || baseFullName == "Microsoft.AspNetCore.SignalR.Hub"
+        || ns == "Microsoft.AspNetCore.SignalR.Client"
+        || baseFullName == "Microsoft.AspNetCore.Hosting.WindowsServices.WebHostService"
+        || baseFullName == "Microsoft.EntityFrameworkCore.Migrations.Migration"
+        || baseFullName == "Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext"
+        || baseFullName == "Microsoft.EntityFrameworkCore.Infrastructure.ModelSnapshot"
+        || name == "Startup";
+      };
+      F.Data.AssertF();
+```
 
