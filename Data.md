@@ -14,19 +14,21 @@ That is it once constructed:
 * `operator!=(o1, o2)` always returns the same as `!object.Equals(o1, o2)`
 * `GetHashCode()` always return the same value
 <br/><br/>
-Note that Data objects can have non-public mutable (not readonly) memebers (which have to be marked with [AllowMutable]). This is often used to cache values the first time they are calculated (ie the hashcode). In this case care should be taken the type still abides by the `Data` contract above.
-<br/>
-In addition to all types deriving from `Data<T>` (`Seq`, `Wrapper` etc), the following core types are immutable with value semantics and are therefore considered by the `F` as Data: `byte`, `sbyte`, `short`, `int`, `long`, `ushort`, `uint`, `ulong`, `char`, `float`, `double`, `decimal`, `bool`, `string`, `DateTime`, `TimeSpan`, `DateTimeOffset`, `DBNull`, `Guid`, `Uri`, `Version`, `void`, `Enum`, `Tuple` and `Delegate`.<br>
-You can add other types to this list by setting `Data.IsApprovedData`
+
+Note that Data objects can have non-public mutable (not readonly) memebers which have to be marked with `[AllowMutable]`. This is often used to cache values the first time they are calculated (ie the hashcode). In this case care should be taken the type still abides by the `Data` contract above.
+<br/><br/>
+The following core types are immutable with value semantics and are therefore considered by the `F` as Data: `byte`, `sbyte`, `short`, `int`, `long`, `ushort`, `uint`, `ulong`, `char`, `float`, `double`, `decimal`, `bool`, `string`, `DateTime`, `TimeSpan`, `DateTimeOffset`, `DBNull`, `Guid`, `Uri`, `Version`, `void`, `Enum`, `Tuple` and `Delegate`.
+<br/><br/>
+The following types introduced by `F` are Data: Seq, <br>
 <br/><br/>
 
 ***
 
 <br/>
 
-**Data** is also the name of a static class with the following members:
+**Data** is also the name of a static class with the following member:
 
-`Data.AssertIsData()` - Should be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break 'F' rules (ie non static classes, records with mutable members etc)
+`Data.AssertIsData()` - Should be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break `F` rules (ie non static classes, records with mutable members etc)
 
 `IsApprovedData` - Can be set to a function that determines if `AssertIsData` should regard a type as Data without further checking. This is rarely needed.
 
