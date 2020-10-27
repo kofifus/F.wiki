@@ -28,26 +28,7 @@ The following types introduced by `F` are Data: Seq, <br>
 
 **Data** is also the name of a static class with the following member:
 
-`Data.AssertIsData()` - Should be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break `F` rules (ie non static classes, records with mutable members etc)
+`Data.AssertF()` - Can optionally be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break `F` rules (ie non static classes, records with mutable members etc)
 
-`IsApprovedData` - Can be set to a function that determines if `AssertIsData` should regard a type as Data without further checking. This is rarely needed.
-
-`IsWhitelisted` - Can be set to a function that determines if `AssertIsData` should ignore a type even though it is not Data. Exceptions will still be thrown if the type is used in records or as generic parameter (ie for `Seq`). Below is a typical example for an Asp.NET project:
-
-```
-      F.Data.IsWhitelisted = t => {
-        string fullName = (t.FullName ?? ""), baseFullName = (t.BaseType?.FullName ?? ""), ns = (t.Namespace ?? ""), name = (t.Name ?? ""), baseName = (t.BaseType?.Name ?? "");
-
-        return fullName == "DashServer.Areas.Identity.Pages.Account.LoginModel+InputModel"
-        || baseFullName == "Microsoft.AspNetCore.Mvc.RazorPages.PageModel"
-        || baseFullName == "Microsoft.AspNetCore.SignalR.Hub"
-        || ns == "Microsoft.AspNetCore.SignalR.Client"
-        || baseFullName == "Microsoft.AspNetCore.Hosting.WindowsServices.WebHostService"
-        || baseFullName == "Microsoft.EntityFrameworkCore.Migrations.Migration"
-        || baseFullName == "Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityDbContext"
-        || baseFullName == "Microsoft.EntityFrameworkCore.Infrastructure.ModelSnapshot"
-        || name == "Startup";
-      };
-      F.Data.AssertF();
-```
-
+Use the `[AllowMutable]` attribute to mark non immutable framework classes that you have to use (ie razor pages or your DbContext). `AssertF` will then accept these classes when they are not part of records or generic arguments.
+ 
