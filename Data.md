@@ -30,5 +30,5 @@ The following types introduced by `F` are Data: Seq, <br>
 
 `Data.AssertF()` - Can optionally be called when the program starts. In Debug mode it will go over all types in the assembly and throw exceptions if they break `F` rules (ie non static classes, records with mutable members etc)
 
-Inevitably some framework classes have to be used which break `F` rules (mutable classes etc, ie razor pages or your `DbContext`), in these cases mark those classes with the `[AllowMutable]` attribute. `AssertF` will then accept these classes when they are not part of records or generic arguments.
+Inevitably some framework classes have to be used which break `F` rules (mutable classes ie razor pages or classes inheriting `DbContext`), in these cases mark those classes with the `[AllowMutable]` attribute. `AssertF` will then accept these classes when they are not part of records or generic arguments.
  
