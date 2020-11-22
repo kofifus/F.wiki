@@ -1,7 +1,7 @@
 **Data** - Immutable data types with value semantics.
 <br/><br/>
 
-An Data type declares that it is immutable with value semantics implemented as C# records that constructed: 
+A Data type is immutable with value semantics and is implemented as C# records that once constructed: 
 * all public fields always return the same values
 * all public properties always return the same values
 * `Equals(o2)` will return true iff:
