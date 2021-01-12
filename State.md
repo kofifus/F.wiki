@@ -120,7 +120,7 @@ ProgramState.Details.Ref((ref AddressRecord address, ref Age age) => {
 });
 ```
    
-<br/><br/>
+<br/>
 
 **JournalingState<T>**<br/>
 An example of both locking and journaling state changes. As the state mutates a public `Seq<T>` accumulate the history of previous values which can then be inspected or archived.
