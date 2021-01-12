@@ -86,9 +86,39 @@ Note that `PostAction` is called even in the case of an exception thrown.<br/>
  
 `State<T>` also define an internal abstract class `Combine<T2>` which is used by concrete classes to combine two states into one.
 
+<br/><br/>
 
+***
 
+<br/><br/>
 
+Two concrete implementation of `State<T>` are provided by F:<br/>
 
+**LockedState<T>**<br/>
+Acquire/release a lock before/after executing `In` and `Ref` lambdas assuring they are thread save. Note that `Val` is still thread safe (as T is a Data) but can become stale.
 
+`LockedState<T1,T2>` - combine two states into one, acquiring/releasing both locks:
+
+```
+record ProgramState {
+  public LockedState<AddressRecord> Address { get; init; } = new(new());
+  public LockedState<int> Age { get; init; } = new();
+  public LockedState<AddressRecord, int> Details { get; init; }
+
+  public ProgramState() {
+    Details = new(Address, Age); // combine locks
+  }
+}
+ 
+ProgramState.Details.Ref((ref AddressRecord address, ref Age age) => {
+   // both locks for Address and Age are now locked
+   address.Street = "st";
+   age = 56;
+});
+```
+   
+<br/><br/>
+
+**JournalingState<T>**<br/>
+An example of both locking and journaling state changes. As the state mutates a public `Seq<T>` accumulate the history of previous values which can then be inspected or archived.
 
