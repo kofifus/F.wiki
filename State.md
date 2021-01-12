@@ -2,7 +2,7 @@ Access and mutation of stored Data
 <br/><br/>
 
 The abstract class `State<T>` and the interfaces it inherits provide 3 ways of accessing a state (internal Data value they hold).<br/>
-Note that T is assumed to be Data (immutable with value semantics).
+Note that T is assumed to be Data (immutable with value semantics).<br/>
 Concrete classes deriving from `State<T>` define side effects for access/mutation (ie `LockedState<T>` implements thread safety via locking).
 
 **1**&nbsp;&nbsp;Using the `Val` property of the `IStateVal` interface:
@@ -20,7 +20,8 @@ SomeState.Val
 ```
 
 `Val` is used to read the state value. As `T` is Data, it cannot be changed so `Val` cannot change the state.<br/>
-No side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked when calling `Val`, so that for example in the case of locking, the value returned by `Val` can become stale if the state is modified (using `Ref`).
+No side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked when calling `Val`, so that for example in the case of locking, the value returned by `Val` can become stale if the state is modified (using `Ref`).<br/>
+Passing `IStateVal` reference to a function allows it readonly access to a possible stale state.
 <br/><br/>
 
 **2**&nbsp;&nbsp;Using the `In` method of the `IStateIn` interface:
@@ -43,7 +44,8 @@ var x= SomeState.In((in SomeType val) => { /* do something with val ; return som
 ```
 
 `In` is used to read the state value. It accepts a function that takes the state value as read-only.<br/>
-As `T` is Data and read-only inside the lambda, it cannot be changed so `In` cannot change the state. However (unlike `Val`) side effects defined by concrete classes deriving from `State<T>` (i.e locking) _are_ invoked so that for example in the case of locking, the value returned by `Val` _cannot_ become stale while inside the `In` lambda.
+As `T` is Data and read-only inside the lambda, it cannot be changed so `In` cannot change the state. However (unlike `Val`) side effects defined by concrete classes deriving from `State<T>` (i.e locking) _are_ invoked so that for example in the case of locking, the value returned by `Val` _cannot_ become stale while inside the `In` lambda.<br/>
+Passing `IStateIn` reference to a function allows it readonly access to a state.
 <br/><br/>
 
 **3**&nbsp;&nbsp;Using the `Ref` method of the `IStateRef` interface:
@@ -65,7 +67,8 @@ SomeState.Ref((ref SomeType val) => { /* do something with val including assigni
 var x= SomeState.Ref((ref SomeType val) => { /* do something with val including assigning to it ; return some value; */ });
 ```
 
-`Ref` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) _are_ invoked.
+`Ref` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) _are_ invoked.<br/>
+Passing `IStateRef` reference to a function allows it to mutate a state.
 
 <br/><br/>
 
