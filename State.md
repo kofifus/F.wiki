@@ -1,4 +1,4 @@
-**State** - Access and mutation of stored Data
+Access and mutation of stored Data
 <br/><br/>
 
 The abstract class `State<T>` and the interfaces it inherits provide 3 ways of accessing a state (internal Data value they hold).<br/>
