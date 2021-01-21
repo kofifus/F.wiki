@@ -5,19 +5,28 @@ The collections are similar to the .NET immutable containers (`Seq<T>` to `Immut
 In addition these collections has extra features to make them more convenient to use. In particular the use operator overloading for basic operations (add/remove etc) and additional constructors.
 
 # Seq<T>
-
-`Seq()` -> creates and empty Seq
-`Seq(IEnumerable<T> t)` -> creates a Seq from another collection
-`Seq(params T[] p)` -> creates a Seq from a list of values (`new Seq<int>(1, 2, 3)`)
-
-`bool Equals(Seq<T>? obj)` -> value equality (compare all values)
-`int GetHashCode()` -> value hash code (uses all values)
-
-`string ToString()` -> comma separated dump of values
-
-`
-
-
-
- 
+Wrapper around ImmutableList  
+<br>
+`Seq()` -> creates and empty Seq  
+`Seq(IEnumerable<T> t)` -> creates a Seq from another collection  
+`Seq(params T[] p)` -> creates a Seq from a list of values (ie `new Seq<int>(1, 2, 3)`)  
+  
+`bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
+`int GetHashCode()` -> value hash code (uses all values)  
+  
+`string ToString()` -> comma separated dump of values  
+`static Seq<T> operator +(Seq<T> o, T v)` -> add item (ie `seq+v` or `seq+=v`)  
+  
+`static Seq<T> operator +(Seq<T> o, IEnumerable<T> items)` -> add items (ie, `seq += seq2`)  
+`static Seq<T> operator -(Seq<T> o, T v)` -> remove item (ie `seq-v` or `seq-=v`)  
+`static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
+`static Seq<T> operator -(Seq<T> o, Predicate<T> match)` -> remove matching (ie, `seq -= (v => v.Name="John")`)  
+  
+`public T? this[int index]` -> get value (ie, `seq[5]`), returns null if not found  
+  
+`bool Get(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
+&nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie long or Manager?)  
+<br>
+The following methods are identical to the ones in the underlying `ImmutableList`:  
+`Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumeratorGetRange`, `IndexOf,Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt,RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
 
