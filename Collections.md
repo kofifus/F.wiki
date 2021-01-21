@@ -4,7 +4,7 @@ The collections are similar to the .NET immutable containers (`Seq<T>` to `Immut
 
 In addition these collections has extra features to make them more convenient to use. In particular the use operator overloading for basic operations (add/remove etc) and additional constructors.
 
-# Seq<T>
+# Seq&lt;T&gt;
 Wrapper around ImmutableList  
 <br>
 `Seq()` -> creates and empty Seq  
