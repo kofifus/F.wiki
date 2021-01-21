@@ -25,7 +25,7 @@ Wrapper around ImmutableList
 `public T? this[int index]` -> get value (ie, `seq[5]`), returns null if not found  
   
 `bool Get(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
-&nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie long or Manager?)  
+&nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
 <br>
 The following methods are identical to the ones in the underlying `ImmutableList`:  
 `Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumeratorGetRange`, `IndexOf,Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt,RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
