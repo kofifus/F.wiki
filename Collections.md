@@ -15,8 +15,8 @@ Wrapper around ImmutableList
 `int GetHashCode()` -> value hash code (uses all values)  
   
 `string ToString()` -> comma separated dump of values  
+
 `static Seq<T> operator +(Seq<T> o, T v)` -> add item (ie `seq+v` or `seq+=v`)  
-  
 `static Seq<T> operator +(Seq<T> o, IEnumerable<T> items)` -> add items (ie, `seq += seq2`)  
 `static Seq<T> operator -(Seq<T> o, T v)` -> remove item (ie `seq-v` or `seq-=v`)  
 `static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
