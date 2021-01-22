@@ -51,3 +51,23 @@ Wrapper around ImmutableHashSet
 The following methods are identical to the ones in the underlying `ImmutableHashSet`:  
 `Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, `ToBuilder`, `Union`
 
+## Map&lt;TKey&gt;,&lt;TValue&gt;
+Wrapper around ImmutableDictionary
+<br>
+`Map()` -> creates and empty Seq  
+`Map(IEnumerable<(TKey key, TValue val)> t)` -> creates a Map from another collection  
+`Map(IEnumerable<KeyValuePair<TKey, TValue>> t)` -> creates a Map from another collection  
+`Map(params (TKey key, TValue val)[] p)` -> creates a Map from a list of values (ie `new Seq<int>(1, 2, 3)`)  
+  
+`bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
+`int GetHashCode()` -> value hash code (uses all values)  
+  
+`string ToString()` -> comma separated dump of values  
+
+`static Seq<T> operator +(Seq<T> o, T v)` -> add item (ie `seq+v` or `seq+=v`)  
+`static Seq<T> operator +(Seq<T> o, IEnumerable<T> items)` -> add items (ie, `seq += seq2`)  
+`static Seq<T> operator -(Seq<T> o, T v)` -> remove item (ie `seq-v` or `seq-=v`)  
+`static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
+`static Seq<T> operator -(Seq<T> o, Predicate<T> match)` -> remove matching (ie, `seq -= (v => v.Name="John")`)  
+  
+`public T? this[int index]` -> get value (ie, `seq[5]`), returns null if not found  
