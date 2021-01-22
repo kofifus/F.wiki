@@ -4,7 +4,7 @@ The collections are similar to the .NET immutable containers (`Seq<T>` to `Immut
 
 In addition these collections has extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
 
-# Seq&lt;T&gt;
+## Seq&lt;T&gt;
 Wrapper around ImmutableList  
 <br>
 `Seq()` -> creates and empty Seq  
@@ -30,12 +30,12 @@ Wrapper around ImmutableList
 The following methods are identical to the ones in the underlying `ImmutableList`:  
 `Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumeratorGetRange`, `IndexOf,Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt,RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
 
-# Set&lt;T&gt;
+## Set&lt;T&gt;
 Wrapper around ImmutableHashSet  
 <br>
 `Set()` -> creates and empty Set  
 `Set(IEnumerable<T> t)` -> creates a Set from another collection  
-`Set(params T[] p)` -> creates a Seq from a list of values (ie `new Set<int>(1, 2, 3)`)  
+`Set(params T[] p)` -> creates a Set from a list of values (ie `new Set<int>(1, 2, 3)`)  
   
 `bool Equals(Set<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
