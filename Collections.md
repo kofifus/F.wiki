@@ -30,3 +30,25 @@ Wrapper around ImmutableList
 The following methods are identical to the ones in the underlying `ImmutableList`:  
 `Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumeratorGetRange`, `IndexOf,Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt,RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
 
+# Set&lt;T&gt;
+Wrapper around ImmutableHashSet  
+<br>
+`Set()` -> creates and empty Set  
+`Set(IEnumerable<T> t)` -> creates a Set from another collection  
+`Set(params T[] p)` -> creates a Seq from a list of values (ie `new Set<int>(1, 2, 3)`)  
+  
+`bool Equals(Set<T>? obj)` -> value equality (compare all values)  
+`int GetHashCode()` -> value hash code (uses all values)  
+  
+`string ToString()` -> comma separated dump of values  
+
+`static Set<T> operator +(Set<T> o, T v)` -> add item (ie `set+v` or `set+=v`)  
+`static Set<T> operator +(Set<T> o, IEnumerable<T> items)` -> add items (ie, `set += set2`)  
+`static Set<T> operator -(Set<T> o, T v)` -> remove item (ie `set-v` or `set-=v`)  
+`static Set<T> operator -(Set<T> o, IEnumerable<T> items)` -> remove items (ie, `set -= set2`)  
+`static Set<T> operator -(Set<T> o, Predicate<T> match)` -> remove matching (ie, `set -= (v => v.Name="John")`)  
+  
+<br>
+The following methods are identical to the ones in the underlying `ImmutableHashSet`:  
+`Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, ToBuilder, `Union`
+
