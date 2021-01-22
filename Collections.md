@@ -47,8 +47,7 @@ Wrapper around ImmutableHashSet
 `static Set<T> operator -(Set<T> o, T v)` -> remove item (ie `set-v` or `set-=v`)  
 `static Set<T> operator -(Set<T> o, IEnumerable<T> items)` -> remove items (ie, `set -= set2`)  
 `static Set<T> operator -(Set<T> o, Predicate<T> match)` -> remove matching (ie, `set -= (v => v.Name="John")`)  
-  
 <br>
 The following methods are identical to the ones in the underlying `ImmutableHashSet`:  
-`Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, ToBuilder, `Union`
+`Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, `ToBuilder`, `Union`
 
