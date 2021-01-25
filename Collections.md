@@ -22,9 +22,9 @@ Wrapper around ImmutableList
 `static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
 `static Seq<T> operator -(Seq<T> o, Predicate<T> match)` -> remove matching (ie, `seq -= (v => v.Name="John")`)  
   
-`public T? this[int index]` -> get value (ie, `seq[5]`), returns null if not found  
+`public T? this[int index]` -> get value (ie, `seq[5]`), returns null if not found (useful when `TValue` is a non-nullable reference type)  
   
-`bool Get(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
+`bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
 <br>
 The following methods are identical to the ones in the underlying `ImmutableList`:  
@@ -51,8 +51,8 @@ Wrapper around ImmutableHashSet
 The following methods are identical to the ones in the underlying `ImmutableHashSet`:  
 `Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, `ToBuilder`, `Union`
 
-## Map&lt;TKey&gt;,&lt;TValue&gt;
-Wrapper around ImmutableDictionary
+## Map&lt;TKey,TValue&gt;
+Wrapper around ImmutableDictionary  
 <br>
 `Map()` -> creates and empty Seq  
 `Map(IEnumerable<(TKey key, TValue val)> t)` -> creates a Map from another collection  
@@ -70,6 +70,11 @@ Wrapper around ImmutableDictionary
 `static Map<T> operator -(Map<T> o, IEnumerable<TKey> keys)` -> remove keys(ie, `Map-= map2.Keys`)  
 `static Map<T> operator -(Map<T> o, Func<TKey, TValue, bool> match)` -> remove matching (ie, `Map-= ((k, v) => v.Name="John")`)  
   
-`TValue? this[TKey key]` -> get value at key (ie, `map[ket]`), returns null if not found (useful only when TValue is a non-nullable reference type
+`TValue? this[TKey key]` -> get value at key (ie, `map[ket]`), returns null if not found (useful when `TValue` is a non-nullable reference type)
 
+<br>
+
+The following methods are identical to the ones in the underlying `ImmutableDictionary`:  
+`Add`, `AddRange`, `Contains`, `ContainsKey`, `ContainsValue`, `Count`, `GetEnumerator`, `IsEmpty`, `KeyComparer`, `Keys`, `Remove`, `RemoveRange`, `SetItem`, `SetItems`, `ToBuilder`, `TryGetKey`, `TryGetValue`, `ValueComparer`, `Values`
+ 
   
