@@ -22,7 +22,7 @@ Wrapper around ImmutableList
 `static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
 `static Seq<T> operator -(Seq<T> o, Predicate<T> match)` -> remove matching (ie, `seq -= (v => v.Name="John")`)  
   
-`public T? this[int index]` -> get value (ie, `seq[5]`)  
+`T? this[int index]` -> get value (ie, `seq[5]`)  
 &nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `T` is a non-nullable reference type)  
   
 `bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
@@ -78,4 +78,26 @@ Wrapper around ImmutableDictionary
 The following methods are identical to the ones in the underlying `ImmutableDictionary`:  
 `Add`, `AddRange`, `Contains`, `ContainsKey`, `ContainsValue`, `Count`, `GetEnumerator`, `IsEmpty`, `KeyComparer`, `Keys`, `Remove`, `RemoveRange`, `SetItem`, `SetItems`, `ToBuilder`, `TryGetKey`, `TryGetValue`, `ValueComparer`, `Values`
  
+## Que&lt;T&gt;
+Wrapper around ImmutableQueue  
+<br>
+`Que()` -> creates and empty Que  
+`Que(IEnumerable<T> t)` -> creates a Que from another collection  
+`Que(params T[] p)` -> creates a Que from a list of values (ie `new Que<int>(1, 2, 3)`)  
   
+`bool Equals(Que<T>? obj)` -> value equality (compare all values)  
+`int GetHashCode()` -> value hash code (uses all values)  
+  
+`string ToString()` -> comma separated dump of values  
+
+`static Que<T> operator +(Que<T> o, T v)` -> enque an item (ie `que+v` or `que+=v`)  
+  
+`T? Peek()` -> peek  
+&nbsp;&nbsp;&nbsp;&nbsp;returns `null` if queue is empty (useful when `T` is a non-nullable reference type)  
+  
+`bool TryPeek([MaybeNullWhen(false)] out T value)` -> peek  
+&nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
+<br>
+The following methods are identical to the ones in the underlying `ImmutableList`:  
+`Count`, `Dequeue`, `Enqueue`, `GetEnumerator`, `IsEmpty`
+
