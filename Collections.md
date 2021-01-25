@@ -4,6 +4,8 @@ The collections are similar to the .NET immutable containers (`Seq<T>` to `Immut
 
 In addition these collections has extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
 
+For methods that return a mutation of the collection, F prefers returning null to throwing exceptions where possible  
+
 ## Seq&lt;T&gt;
 Wrapper around ImmutableList  
 <br>
@@ -42,7 +44,7 @@ Wrapper around ImmutableList
 
 <br>
 The following methods are identical to the ones in the underlying `ImmutableList`:  
-`Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumeratorGetRange`, `IndexOf,Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt,RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
+`Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumerator`, `GetRange`, `IndexOf`, `Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt`, `RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
 
 ## Set&lt;T&gt;
 Wrapper around ImmutableHashSet  
@@ -113,4 +115,33 @@ Wrapper around ImmutableQueue
 <br>
 The following methods are identical to the ones in the underlying `ImmutableList`:  
 `Count`, `Dequeue`, `Enqueue`, `GetEnumerator`, `IsEmpty`
+
+## Arr&lt;T&gt;
+Wrapper around ImmutableArray  
+<br>
+`Arr()` -> creates and empty Arr
+`Arr(IEnumerable<T> t)` -> creates a Arr from another collection  
+`Arr(params T[] p)` -> creates a Arr from a list of values (ie `new Arr<int>(1, 2, 3)`)  
+  
+`bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
+`int GetHashCode()` -> value hash code (uses all values)  
+  
+`string ToString()` -> comma separated dump of values  
+
+`static Arr<T> operator +(Arr<T> o, T v)` -> add item (ie `arr+v` or `arr+=v`)  
+`static Arr<T> operator +(Arr<T> o, IEnumerable<T> items)` -> add items (ie, `arr+= arr`)  
+`static Arr<T> operator -(Arr<T> o, T v)` -> remove item (ie `arr-v` or `arr-=v`)  
+`static Arr<T> operator -(Arr<T> o, IEnumerable<T> items)` -> remove items (ie, `arr -= arr2`)  
+`static Arr<T> operator -(Arr<T> o, Predicate<T> match)` -> remove matching (ie, `arr -= (v => v.Name="John")`)  
+  
+`T? this[int index]` -> get value (ie, `seq[5]`)  
+&nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `T` is a non-nullable reference type)  
+  
+`bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
+&nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)    
+
+<br>
+The following methods are identical to the ones in the underlying `ImmutableArray`: 
+ 
+`Add`, `AddRange`, `As<TOther>`, `AsMemory`, `AsSpan`, `BinarySearch`, `CastArray<TOther>`, `Contains`, `CopyTo`, `CreateRange`, `Exists`, `ForEach`, `GetEnumerator`, `IndexOf`, `Insert`, `InsertRange`, `IsDefault`, `IsDefaultOrEmpty`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Length`, `OfType<TResult>`, `Remove`, `RemoveAll`, `RemoveAt`, `RemoveRange`, `RemoveRange`, `Replace`, `SetItem`, `Sort`, `Sort`, `ToBuilder`
 
