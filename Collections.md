@@ -141,7 +141,6 @@ Wrapper around ImmutableArray
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)    
 
 <br>
-The following methods are identical to the ones in the underlying `ImmutableArray`: 
- 
+The following methods are identical to the ones in the underlying `ImmutableArray`:  
 `Add`, `AddRange`, `As<TOther>`, `AsMemory`, `AsSpan`, `BinarySearch`, `CastArray<TOther>`, `Contains`, `CopyTo`, `CreateRange`, `Exists`, `ForEach`, `GetEnumerator`, `IndexOf`, `Insert`, `InsertRange`, `IsDefault`, `IsDefaultOrEmpty`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Length`, `OfType<TResult>`, `Remove`, `RemoveAll`, `RemoveAt`, `RemoveRange`, `RemoveRange`, `Replace`, `SetItem`, `Sort`, `Sort`, `ToBuilder`
 
