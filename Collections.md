@@ -27,6 +27,19 @@ Wrapper around ImmutableList
   
 `bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
+
+`T? Find(Predicate<T> match)` -> find value
+&nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `T` is a non-nullable reference type)  
+  
+`bool Find(Predicate<T> match, [MaybeNullWhen(false)] out T value))` -> find value  
+&nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
+
+`T? FindLast(Predicate<T> match)` -> find value
+&nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `T` is a non-nullable reference type)  
+  
+`bool FindLast(Predicate<T> match, [MaybeNullWhen(false)] out T value))` -> find value  
+&nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
+
 <br>
 The following methods are identical to the ones in the underlying `ImmutableList`:  
 `Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumeratorGetRange`, `IndexOf,Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt,RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
