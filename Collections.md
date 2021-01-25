@@ -139,7 +139,6 @@ Wrapper around ImmutableArray
   
 `bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)    
-
 <br>
 The following methods are identical to the ones in the underlying `ImmutableArray`:  
 `Add`, `AddRange`, `As<TOther>`, `AsMemory`, `AsSpan`, `BinarySearch`, `CastArray<TOther>`, `Contains`, `CopyTo`, `CreateRange`, `Exists`, `ForEach`, `GetEnumerator`, `IndexOf`, `Insert`, `InsertRange`, `IsDefault`, `IsDefaultOrEmpty`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Length`, `OfType<TResult>`, `Remove`, `RemoveAll`, `RemoveAt`, `RemoveRange`, `RemoveRange`, `Replace`, `SetItem`, `Sort`, `Sort`, `ToBuilder`
