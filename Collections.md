@@ -22,7 +22,8 @@ Wrapper around ImmutableList
 `static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
 `static Seq<T> operator -(Seq<T> o, Predicate<T> match)` -> remove matching (ie, `seq -= (v => v.Name="John")`)  
   
-`public T? this[int index]` -> get value (ie, `seq[5]`), returns null if not found (useful when `TValue` is a non-nullable reference type)  
+`public T? this[int index]` -> get value (ie, `seq[5]`)  
+&nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `T` is a non-nullable reference type)  
   
 `bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
@@ -70,8 +71,8 @@ Wrapper around ImmutableDictionary
 `static Map<T> operator -(Map<T> o, IEnumerable<TKey> keys)` -> remove keys(ie, `Map-= map2.Keys`)  
 `static Map<T> operator -(Map<T> o, Func<TKey, TValue, bool> match)` -> remove matching (ie, `Map-= ((k, v) => v.Name="John")`)  
   
-`TValue? this[TKey key]` -> get value at key (ie, `map[ket]`), returns null if not found (useful when `TValue` is a non-nullable reference type)
-
+`TValue? this[TKey key]` -> get value at key (ie, `map[ket]`)  
+&nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `TValue` is a non-nullable reference type)
 <br>
 
 The following methods are identical to the ones in the underlying `ImmutableDictionary`:  
