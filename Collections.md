@@ -57,17 +57,19 @@ Wrapper around ImmutableDictionary
 `Map()` -> creates and empty Seq  
 `Map(IEnumerable<(TKey key, TValue val)> t)` -> creates a Map from another collection  
 `Map(IEnumerable<KeyValuePair<TKey, TValue>> t)` -> creates a Map from another collection  
-`Map(params (TKey key, TValue val)[] p)` -> creates a Map from a list of values (ie `new Seq<int>(1, 2, 3)`)  
+`Map(params (TKey key, TValue val)[] p)` -> creates a Map from a list of values (ie `new Map<int, DateTime>((5, DateTime.Now), (8, DateTime.UtcNow))`)  
   
 `bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
   
 `string ToString()` -> comma separated dump of values  
 
-`static Seq<T> operator +(Seq<T> o, T v)` -> add item (ie `seq+v` or `seq+=v`)  
-`static Seq<T> operator +(Seq<T> o, IEnumerable<T> items)` -> add items (ie, `seq += seq2`)  
-`static Seq<T> operator -(Seq<T> o, T v)` -> remove item (ie `seq-v` or `seq-=v`)  
-`static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
-`static Seq<T> operator -(Seq<T> o, Predicate<T> match)` -> remove matching (ie, `seq -= (v => v.Name="John")`)  
+`static Map<T> operator +(Map<T> o, (TKey key, TValue val) vt)` -> add item (ie `Map+(k,v)` or `Map+=(k,v)`)  
+`static Map<T> operator +(Map<T> o, IEnumerable<ValueTuple<TKey, TValue>> pairs)` -> add items (ie, `Map+= map2`)  
+`static Map<T> operator -(Map<T> o, TKey key)` -> remove item by key (ie `Map-key` or `Map-=key`)  
+`static Map<T> operator -(Map<T> o, IEnumerable<TKey> keys)` -> remove keys(ie, `Map-= map2.Keys`)  
+`static Map<T> operator -(Map<T> o, Func<TKey, TValue, bool> match)` -> remove matching (ie, `Map-= ((k, v) => v.Name="John")`)  
   
-`public T? this[int index]` -> get value (ie, `seq[5]`), returns null if not found  
+`TValue? this[TKey key]` -> get value at key (ie, `map[ket]`), returns null if not found (useful only when TValue is a non-nullable reference type
+
+  
