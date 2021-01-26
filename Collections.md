@@ -41,7 +41,6 @@ Wrapper around ImmutableList
   
 `bool FindLast(Predicate<T> match, [MaybeNullWhen(false)] out T value))` -> find value  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
-
 <br>
 The following methods are identical to the ones in the underlying `ImmutableList`:  
 `Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumerator`, `GetRange`, `IndexOf`, `Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt`, `RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
