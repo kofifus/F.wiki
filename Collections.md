@@ -4,7 +4,9 @@ The collections are similar to the .NET immutable containers (`Seq<T>` to `Immut
 
 In addition these collections has extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
 
-For methods that return a mutation of the collection, F prefers returning null to throwing exceptions where possible  
+For methods that return a mutation of the collection, F prefers returning null to throwing exceptions where possible 
+
+Note that value semantics mean that equality checks (ie using ==) can be expensive. 
 
 ## Seq&lt;T&gt;
 Wrapper around ImmutableList  
