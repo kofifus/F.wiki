@@ -3,12 +3,12 @@
 
 A Data type is an immutable class with value semantics:
 * implements `IEquatable<T>` (ie a record)
-* all fields and properties are read only `readonly`, `{get;}` or `{get; init;}`. (unless they are marked by `[FIgnore]` and non public)
-* all fields and properties always return the same values. (unless they are marked by `[FIgnore]` and non public)
+* all fields and properties are read only `readonly`, `{get;}` or `{get; init;}`. (unless they are non public and marked by `[FIgnore]`)
+* all fields and properties always return the same values. (unless they are non public and marked by `[FIgnore]`)
 * `GetHashCode()` always return the same value
 * `Equals(o2)` returns true if and only if:
   - this and o2 are of the exact same type (equal `GetType()` )
-  - all fields and properties of this and o2 always return equal values. (unless they are marked by `[FIgnore]` and non public)
+  - all fields and properties of this and o2 always return equal values. (unless they are non public and marked by `[FIgnore]`)
   - `o2.GetHashCode()` always return the same value as `this.GetHashCode()`
 * `operator==(o1, o2)` always returns the same as `object.Equals(o1, o2)`
 * `operator!=(o1, o2)` always returns the same as `!object.Equals(o1, o2)`
