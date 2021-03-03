@@ -46,6 +46,7 @@ Inevitably in many cases, some .NET types that are not Data have to be used. In 
 **Data:**
 ```
 record Employee(string Name, int Age, Set<string> Phones);
+record Config(string PhoneCountryPrefix);
 ```
 
 Notes:
@@ -54,23 +55,33 @@ Notes:
 
 **State:**
 ```
-record Store {
-  public readonly LockedState<Map<string, Employee>> Employees = new(new());
-}
+using EmployeeMap = Map<string, Employee>;
 
-static readonly Store S = new();
+record Store {
+  public readonly LockedState<Config> Config = new(new("+61"));
+  public readonly LockedState<EmployeeMap> Employees = new(new());
+
+  public Store() {
+    EmployeeLogic.InitState(Config, Employees);
+  }
+}
 ```
 
 Notes:
-- In this sample the `Employees` State is part of a global `Store` which is convenient. Another way would be to pass an `Employees` State to different Logic methods where/as needed.
+- In this sample both `Config`the `Employees` State is part of a single point of truth `Store` which is convenient. Another way would be to ie pass an `Employees` State to different Logic methods where/as needed.
+- `Map` is an immutable dictionary with value semantics and other additions. 
 - `LockedState` locks itself before allowing mutation so that the _only_ way to change it is threadsafe. It has three methods: `Ref` - locks and mutate, `In` - locks and allows readonly access, and `Val` - allow threadsafe readonly access of a possibly stale value.
 Using `Ref` and `In` hides locking and eliminate multithreading issues where locking was forgotten. Using 'Val' wherever stale values can be tolerated prevents necessary locking while preserving thready safety.
-- `Map` is an immutable dictionary with value semantics and other additions. 
+- `The constructor grants `EmployeeLogic` read only access to `Config` and mutation access to `Employees` (see Logic below)
 <br>
 
 **Logic:**
 ```
 static class EmployeeLogic
+  static (IStateVal<Config> Config, IStateRef<EmployeeMap> Employees) S;
+  public static void InitState(IStateVal<Config> config, IStateRef<EmployeeMap> employees) 
+      => S = new(config, employees);
+
   public static void AddEmployee(Employee employee) {
     S.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
       storeEmployees += (employee.Name, employee);
@@ -81,7 +92,8 @@ static class EmployeeLogic
     return S.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
       var employee = storeEmployees[name];
       if (employee is null) return false;
-      var mutatedEmployee = employee with { Phones = employee.Phones + phone };
+      var newPhone = S.Config.Val.PhoneCountryPrefix + phone;
+      var mutatedEmployee = employee with { Phones = employee.Phones + newPhone };
       storeEmployees += (name, mutatedEmployee);
       return true;
     });
@@ -97,12 +109,13 @@ static class EmployeeLogic
 ```
 
 Notes:
-- EmployeeLogic is Logic - a collection of static (pure) methods.<br>
+- `EmployeeLogic` is Logic - a collection of static (pure) methods.<br>
 - In this simple sample we have a dedicated Logic for a single `State` (`Employees`) however this is not mandatory and the grouping of Logic methods is a design decision.
+- `InitState` accepts the part of the Store granted by Store constructor. It is State that is responsible for granting access to Logic where needed. In this case `EmployeeLogic` gets read only access to `Config` and mutation access to `Employees`
 - `AddEmployee` uses `Ref` to acquire a reference access to mutate the employees State and add/set an employee.
 Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
 - Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
-- `AddEmployeePhone` similarly uses a `Ref` to mutate `Employees` in a threadsafe way. It uses `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State. 
+- `AddEmployeePhone` uses `S.Config.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `Employees` in a threadsafe way - by useing `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State.
 - `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No lock is taken in this case so the result may be stale which is fine in this case. However the call is still threadsafe as the returned value (being an `FData`) is immutable. This kind of threadsafe access to possibly stale values wherever possible adds great efficiency.
 <br>
 
@@ -111,9 +124,12 @@ Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `Lo
 ```
 public static void Main() {
   static void Log(string s) { Console.WriteLine(s); }
+
   Data.AssertF(); // optional, check for F compliance
-  
-  var dave = new Employee("Dave", 30, new Set<string>("123"));
+
+  _ = new Store(); // instantiate store
+
+  var dave = new Employee("Dave", 30, new Set<string>());
   var john = dave with { Name = "John" };
 
   EmployeeLogic.AddEmployee(john);
@@ -122,19 +138,20 @@ public static void Main() {
   Log("john RefrenceEquals storeJohn ? " + (Object.ReferenceEquals(john, storeJohn) ? "true" : "false")); // true
   Log("john==storeJohn ? " + (john == storeJohn ? "true" : "false")); // true
 
-  EmployeeLogic.AddEmployeePhone(john.Name, "456");
+  EmployeeLogic.AddEmployeePhone(john.Name, "4137123");
+  EmployeeLogic.AddEmployeePhone(john.Name, "4172385");
   var storeJohn1 = EmployeeLogic.GetEmployee("John");
   if (storeJohn1 is null) return;
   Log("storeJohn RefrenceEquals storeJohn1 ? " + (Object.ReferenceEquals(storeJohn, storeJohn1) ? "true" : "false")); // false
   Log("storeJohn==storeJohn1 ? " + (storeJohn == storeJohn1 ? "true" : "false")); // false
 
   var storeJohnPhones = EmployeeLogic.GetEmployeePhones(john.Name);
-  Log(string.Join(",", storeJohnPhones)); // 123, 456
+  Log(string.Join(",", storeJohnPhones)); //+614137123 , +614172385
 }
 ```
 Notes:
 - Main is also Logic.
 - Main is threadsafe as all objects are immutable. Locking is only used where a State is mutated.
 - `Data.AssertF()` does nothing in Release mode. In Debug mode it will reflect over all the classes in the assembly and throw exceptions where it detects deviations from F standards. This is useful to ensure the entire project uses a 'functional' paradigm
-
+- The store is instantiated when the program starts and a reference to it is held throughout. This can alternatively done via ie `AddSingleton` dependency injection.  
 
