@@ -72,7 +72,7 @@ Notes:
 - `Map` is an immutable dictionary with value semantics and other additions. 
 - `LockedState` locks itself before allowing mutation so that the _only_ way to change it is threadsafe. It has three methods: `Ref` - locks and mutate, `In` - locks and allows readonly access, and `Val` - allow threadsafe readonly access of a possibly stale value.
 Using `Ref` and `In` hides locking and eliminate multithreading issues where locking was forgotten. Using 'Val' wherever stale values can be tolerated prevents necessary locking while preserving thready safety.
-- `The constructor grants `EmployeeLogic` read only access to `Config` and mutation access to `Employees` (see Logic below)
+- The constructor grants `EmployeeLogic` read only access to `Config` and mutation access to `Employees` (see Logic below)
 <br>
 
 **Logic:**
