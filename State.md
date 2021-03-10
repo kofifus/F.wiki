@@ -1,7 +1,7 @@
 Access and mutation of stored Data
 <br/><br/>
 
-The abstract class `State<T>` and the interfaces it inherits provide 3 ways of accessing a state (internal Data value they hold).<br/>
+The abstract class `State<T>` and the interfaces it inherits provide two ways of accessing a state (internal Data value they hold).<br/>
 
 T is assumed to be Data (immutable with value semantics).<br/>
 
@@ -29,33 +29,7 @@ No side effects defined by concrete classes deriving from `State<T>` (i.e lockin
 Passing `IStateVal` reference gives a function readonly access to a possible stale state.
 <br/><br/>
 
-**2**&nbsp;&nbsp;Using the `In` method of the `IStateIn` interface:
-
-```
-public delegate void ActionIn<T>(in T r1);
-public delegate RES FuncIn<T, RES>(in T r1);
-
-public interface IStateIn<T> : IStateVal<T> {
-  void In(ActionIn<T> f);
-  TRES In<TRES>(FuncIn<T, TRES> f);
-}
-```
-
-Usage:
-
-```
-SomeState.In((in SomeType val) => { /* do something with val ; */ });
-var x= SomeState.In((in SomeType val) => { /* do something with val ; return some value; */ });
-```
-
-`In` is used to read the state value. It accepts a function that takes the state value as read-only.<br/>
-
-As `T` is Data and read-only inside the lambda, it cannot be changed so `In` cannot change the state. However (unlike `Val`) side effects defined by concrete classes deriving from `State<T>` _are_ invoked so that for example in the case of `LockedState`, the value returned by `Val` _cannot_ become stale while inside the `In` lambda.<br/>
-
-Passing `IStateIn` reference gives a function readonly access to a state.
-<br/><br/>
-
-**3**&nbsp;&nbsp;Using the `Ref` method of the `IStateRef` interface:
+**2**&nbsp;&nbsp;Using the `Ref` method of the `IStateRef` interface:
 
 ```
 public delegate void ActionRef<T>(ref T r1);
@@ -90,9 +64,9 @@ abstract public void PreAction(in T preState);
 abstract public void PostAction(in T preState, in T postState);
 ```
 
-`PreAction` can do something before `In` or `Ref` access the state - ie acquire a lock, or do some journaling.<br/>
+`PreAction` can do something before `Ref` access the state - ie acquire a lock, or do some journaling.<br/>
 
-`PostAction` can do something after `In` or `Ref` access the state - ie release lock, or do some journaling.<br/><br/>
+`PostAction` can do something after `Ref` access the state - ie release lock, or do some journaling.<br/><br/>
 Note that `PostAction` is called even in the case of an exception thrown.<br/>
 <br/>
  
@@ -108,7 +82,7 @@ Two concrete implementation of `State<T>` are provided by F:<br/>
 
 **LockedState<T>**<br/>
 
-Acquire/release a lock before/after executing `In` and `Ref` lambdas assuring they are thread save. Note that `Val` is still thread safe (as T is a Data) but can become stale.
+Acquire/release a lock before/after executing `Ref` lambdas assuring they are thread save. Note that `Val` is still thread safe (as T is a Data) but can become stale.
 
 `LockedState<T1,T2>` - combine two states into one, acquiring/releasing both locks:
 
