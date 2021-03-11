@@ -62,7 +62,7 @@ record Store {
   public readonly LockedState<EmployeeMap> Employees = new(new());
 
   public Store() {
-    EmployeeLogic.InitState(Config.AsVal, Employees.AsRef);
+    EmployeeLogic.InitState((Config.AsVal, Employees.AsRef));
   }
 }
 ```
