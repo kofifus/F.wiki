@@ -62,7 +62,7 @@ record Store {
   public readonly LockedState<EmployeeMap> Employees = new(new());
 
   public Store() {
-    EmployeeLogic.InitState(Config, Employees);
+    EmployeeLogic.InitState(Config.AsVal, Employees.AsRef);
   }
 }
 ```
@@ -72,15 +72,14 @@ Notes:
 - `Map` is an immutable dictionary with value semantics and other additions. 
 - `LockedState` locks itself before allowing mutation so that the _only_ way to change it is threadsafe. It has two methods: `Ref` - locks and mutate and `Val` - allow threadsafe readonly access of a possibly stale value.
 Using `Ref` hides locking and eliminate multithreading issues where locking was forgotten. Using 'Val' wherever stale values can be tolerated prevents necessary locking while preserving thready safety.
-- The constructor grants `EmployeeLogic` read only access to `Config` and mutation access to `Employees` (see Logic below)
+- The constructor grants `EmployeeLogic` read only access to `Config` and mutation access to `Employees` (see Logic below). `AsVal` and `AsRef` are used to clearly declare which permissions are granted where
 <br>
 
 **Logic:**
 ```
 static class EmployeeLogic
   static (IStateVal<Config> Config, IStateRef<EmployeeMap> Employees) S;
-  public static void InitState(IStateVal<Config> config, IStateRef<EmployeeMap> employees) 
-      => S = new(config, employees);
+  public static void InitState((IStateVal<Config>, IStateRef<EmployeeMap>) s) => S = s;
 
   public static void AddEmployee(Employee employee) {
     S.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
