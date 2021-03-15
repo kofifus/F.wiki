@@ -58,8 +58,8 @@ Notes:
 using EmployeeMap = Map<string, Employee>;
 
 record Store {
-  public readonly LockedState<Config> Config = new(new("+61"));
-  public readonly LockedState<EmployeeMap> Employees = new(new());
+  readonly LockedState<Config> Config = new(new("+61"));
+  readonly LockedState<EmployeeMap> Employees = new(new());
 
   public Store() {
     EmployeeLogic.Store = (Config.AsVal, Employees.AsRef);
