@@ -62,7 +62,7 @@ record Store {
   public readonly LockedState<EmployeeMap> Employees = new(new());
 
   public Store() {
-    EmployeeLogic.InitState((Config.AsVal, Employees.AsRef));
+    EmployeeLogic.Store = (Config.AsVal, Employees.AsRef);
   }
 }
 ```
@@ -78,27 +78,26 @@ Using `Ref` hides locking and eliminate multithreading issues where locking was 
 **Logic:**
 ```
 static class EmployeeLogic
-  static (IStateVal<Config> Config, IStateRef<EmployeeMap> Employees) S;
-  public static void InitState((IStateVal<Config>, IStateRef<EmployeeMap>) s) => S = s;
+  public static (IStateVal<Config> Config, IStateRef<EmployeeMap> Employees) Store { private get; set; }
 
   public static void AddEmployee(Employee employee) {
-    S.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
+    Store.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
       storeEmployees += (employee.Name, employee);
     });
   }
 
   public static bool AddEmployeePhone(string name, string phone) {
-    return S.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
+    return Store.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
       var employee = storeEmployees[name];
       if (employee is null) return false;
-      var newPhone = S.Config.Val.PhoneCountryPrefix + phone;
+      var newPhone = Store.Config.Val.PhoneCountryPrefix + phone;
       var mutatedEmployee = employee with { Phones = employee.Phones + newPhone };
       storeEmployees += (name, mutatedEmployee);
       return true;
     });
   }
 
-  public static Employee? GetEmployee(string name) => S.Employees.Val[name];
+  public static Employee? GetEmployee(string name) => Store.Employees.Val[name];
 
   public static IEnumerable<string> GetEmployeePhones(string name) {
     var employee = GetEmployee(name);
@@ -114,7 +113,7 @@ Notes:
 - `AddEmployee` uses `Ref` to acquire a reference access to mutate the employees State and add/set an employee.
 Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
 - Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
-- `AddEmployeePhone` uses `S.Config.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `Employees` in a threadsafe way - by useing `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State.
+- `AddEmployeePhone` uses `Store.Config.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `Employees` in a threadsafe way - by useing `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State.
 - `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No lock is taken in this case so the result may be stale which is fine in this case. However the call is still threadsafe as the returned value (being an `FData`) is immutable. This kind of threadsafe access to possibly stale values wherever possible adds great efficiency.
 <br>
 
