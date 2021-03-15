@@ -26,7 +26,7 @@ The purpose of the F package is to greatly simplify the creation of Data, and to
 
 Data in `F` is represented by classes implementing `IEquatable<T>` (ie records), where all fields are read only and are Data themselves. Some core types (ie strings, Tuples etc) are considered Data as well.<br>
 
-A debug runtime verifier is provided to assert all types in a solution are Data allowing user defined exceptions.
+A debug mode runtime verifier is provided to assert all types in a solution are Data.
 
 **[Collections](https://github.com/kofifus/F/wiki/Collections)**  
 
@@ -34,11 +34,11 @@ Data (immutable with value semantics) versions of .NET collections with enhanced
 
 **[State](https://github.com/kofifus/F/wiki/State)**
 
-Stores a Data object so that the _only_ way to access/mutate it is through clearly defined mechanisms. Two concrete implementations are provided - `LockedState` which provides thread safety by locking on mutation, and `JournaledLockedState` which also archive previous versions of the State.
+Encapsulate a Data object so that the _only_ way to access/mutate it is through clearly defined mechanisms. Two concrete implementations are provided - `LockedState` which provides thread safety by locking on mutation, and `JournaledLockedState` which also archive previous versions of the State.
 <br><br>
 ## Usage
 
-While it will definitely work to mix in elements of `F` into a project, the recommended usage is to structure your entire code to decouple Data State and Logic and using `F` throughout. A debug mode runtime verifier/helper is included (`Data.AssertF()`) that will try to throw exceptions where `F` directives are not followed (ie mutable record members).<br><br>
+While it will definitely work to mix in elements of `F` into a project, the recommended usage is to structure your entire code to decouple Data State and Logic and using `F` throughout. A debug mode runtime verifier is included (`Data.AssertF()`).<br><br>
 Inevitably in many cases, some .NET types that are not Data have to be used. In some of these cases it is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State` (an example is given of encapsulating `JToken` in this way). Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not immutable) and have to be managed carefully. 
 <br><br>
 ## Example
@@ -68,11 +68,12 @@ record Store {
 ```
 
 Notes:
-- In this sample both `Config`the `Employees` State is part of a single point of truth `Store` which is convenient. Another way would be to ie pass an `Employees` State to different Logic methods where/as needed.
+- In this sample both `Config`the `Employees` State is part of a single point of truth `Store` which is convenient. 
 - `Map` is an immutable dictionary with value semantics and other additions. 
 - `LockedState` locks itself before allowing mutation so that the _only_ way to change it is threadsafe. It has two methods: `Ref` - locks and mutate and `Val` - allow threadsafe readonly access of a possibly stale value.
 Using `Ref` hides locking and eliminate multithreading issues where locking was forgotten. Using 'Val' wherever stale values can be tolerated prevents necessary locking while preserving thready safety.
-- The constructor grants `EmployeeLogic` read only access to `Config` and mutation access to `Employees` (see Logic below). `AsVal` and `AsRef` are used to clearly declare which permissions are granted where
+- The constructor here explicitly grants access permission to the `EmployeeLogic` class. Another way would be to ie pass an `Employees` State to different Logic methods where/as needed. `EmployeeLogic` is granted read only access to `Config` and mutation access to `Employees`. `AsVal` and `AsRef` are used to clearly declare which permissions are granted. 
+
 <br>
 
 **Logic:**
