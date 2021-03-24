@@ -150,8 +150,8 @@ static void Main(string[] args) {
   Log(phonePrefixValLens.Val); // "+61"
 
   var phonePrefixRefLens = store.Config.Lens(
-    c => c.PhoneCountryPrefix, (c, v) => 
-    c = c with { PhoneCountryPrefix = v }
+    c => c.PhoneCountryPrefix, 
+    (c, v) => c = c with { PhoneCountryPrefix = v }
   );
   ChangePrefix(phonePrefixRefLens);
  
