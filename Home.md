@@ -121,31 +121,53 @@ Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `Lo
 **Main:**
 
 ```
-public static void Main() {
-  static void Log(string s) { Console.WriteLine(s); }
-
+static void Main(string[] args) {
   Data.AssertF(); // optional, check for F compliance
 
-  _ = new Store(); // instantiate store
+  var store = new Store(); // instantiate store
 
   var dave = new Employee("Dave", 30, new Set<string>());
   var john = dave with { Name = "John" };
 
   EmployeeLogic.AddEmployee(john);
-  var storeJohn = EmployeeLogic.GetEmployee("John");
-  if (storeJohn is null) return;
-  Log("john RefrenceEquals storeJohn ? " + (Object.ReferenceEquals(john, storeJohn) ? "true" : "false")); // true
-  Log("john==storeJohn ? " + (john == storeJohn ? "true" : "false")); // true
+  var storeJohnOrg = EmployeeLogic.GetEmployee("John");
+  if (storeJohnOrg is null) return;
+  Log($"{ReferenceEquals(john, storeJohnOrg)}"); // true
+  Log($"{john==storeJohnOrg}"); // true
 
   EmployeeLogic.AddEmployeePhone(john.Name, "4137123");
   EmployeeLogic.AddEmployeePhone(john.Name, "4172385");
-  var storeJohn1 = EmployeeLogic.GetEmployee("John");
-  if (storeJohn1 is null) return;
-  Log("storeJohn RefrenceEquals storeJohn1 ? " + (Object.ReferenceEquals(storeJohn, storeJohn1) ? "true" : "false")); // false
-  Log("storeJohn==storeJohn1 ? " + (storeJohn == storeJohn1 ? "true" : "false")); // false
+  var storeJohnNew = EmployeeLogic.GetEmployee("John");
+  if (storeJohnNew is null) return;
+  Log($"{storeJohnOrg==storeJohnNew}"); // false
 
   var storeJohnPhones = EmployeeLogic.GetEmployeePhones(john.Name);
   Log(string.Join(",", storeJohnPhones)); //+614137123 , +614172385
+
+  // Lenses
+
+  var phonePrefixValLens = store.Config.Lens(c => c.PhoneCountryPrefix);
+  Log(phonePrefixValLens.Val); // "+61"
+
+  var phonePrefixRefLens = store.Config.Lens(
+    c => c.PhoneCountryPrefix, (c, v) => 
+    c = c with { PhoneCountryPrefix = v }
+  );
+  ChangePrefix(phonePrefixRefLens);
+ 
+  Log(store.Config.Journal.ToString()); // "Config { PhoneCountryPrefix = +61 },Config { PhoneCountryPrefix = xx }"
+}
+
+static void ChangePrefix(IStateRef<ILens<string>> phonePrefixRefLens) {
+  phonePrefixRefLens.Ref((ref ILens<string> lensRef) => {
+    Log(lensRef.Lens); // "+61"
+    lensRef.Lens = "zz";
+    Log(lensRef.Lens); // "zz"
+    Log(phonePrefixRefLens.Val.Lens); // "zz"
+    lensRef.Lens = "xx";
+    Log(lensRef.Lens);// "xx 
+  });
+  Log(phonePrefixRefLens.Val.Lens); // "xx"
 }
 ```
 Notes:
