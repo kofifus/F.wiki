@@ -58,8 +58,8 @@ Notes:
 using EmployeeMap = Map<string, Employee>;
 
 record Store {
-  readonly LockedState<Config> Config = new(new("+61"));
-  readonly LockedState<EmployeeMap> Employees = new(new());
+  public readonly LockedState<Config> Config = new(new("+61"));
+  public readonly LockedState<EmployeeMap> Employees = new(new());
 
   public Store() {
     EmployeeLogic.Store = (Config.AsVal, Employees.AsRef);
@@ -82,9 +82,9 @@ static class EmployeeLogic
   public static (IStateVal<Config> Config, IStateRef<EmployeeMap> Employees) Store { private get; set; }
 
   public static void AddEmployee(Employee employee) {
-    Store.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
-      storeEmployees += (employee.Name, employee);
-    });
+    Store.Employees.Ref((ref Map<string, Employee> storeEmployees) => 
+      storeEmployees += (employee.Name, employee)
+    );
   }
 
   public static bool AddEmployeePhone(string name, string phone) {
