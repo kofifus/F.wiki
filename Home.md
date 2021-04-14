@@ -58,11 +58,12 @@ Notes:
 using EmployeeMap = Map<string, Employee>;
 
 record Store {
-  public readonly LockedState<Config> Config = new(new("+61"));
-  public readonly LockedState<EmployeeMap> Employees = new(new());
+  readonly JournalingState<Config> Config = new(new("+61"));
+  readonly LockedState<EmployeeMap> Employees = new(new());
 
   public Store() {
-    EmployeeLogic.Store = (Config.AsVal, Employees.AsRef);
+    EmployeeLogic.S = (Employees.AsRef, Config.AsVal);
+    TestLogic.S = (Config, Employees.AsVal);
   }
 }
 ```
@@ -72,33 +73,38 @@ Notes:
 - `Map` is an immutable dictionary with value semantics and other additions. 
 - `LockedState` locks itself before allowing mutation so that the _only_ way to change it is threadsafe. It has two methods: `Ref` - locks and mutate and `Val` - allow threadsafe readonly access of a possibly stale value.
 Using `Ref` hides locking and eliminate multithreading issues where locking was forgotten. Using 'Val' wherever stale values can be tolerated prevents necessary locking while preserving thready safety.
-- The constructor here explicitly grants access permission to the `EmployeeLogic` class. Another way would be to ie pass an `Employees` State to different Logic methods where/as needed. `EmployeeLogic` is granted read only access to `Config` and mutation access to `Employees`. `AsVal` and `AsRef` are used to clearly declare which permissions are granted. 
+- `JournalingState` is similar to `LockedState` but also keeps a journal of mutations in its public `Journal` property.
+- The constructor here explicitly grants access permission to the `EmployeeLogic` and `TestLogic` classes. Another way would be to ie pass an `Employees` State to different Logic methods where/as needed.<br> 
+`AsVal` and `AsRef` are used to clearly declare which permissions are granted.<br>
+`EmployeeLogic` is granted and mutation access (Ref) to `Employees` and read only access (Val) to `Config`.<br>
+`TestLogic` is granted and mutation access (Ref) to `Config` including the ability to access the internal journal, and read only access (Val) to `Employees`.
+- All Store members are private, access is only granted through the constructor.<br>
 
 <br>
 
 **Logic:**
 ```
 static class EmployeeLogic
-  public static (IStateVal<Config> Config, IStateRef<EmployeeMap> Employees) Store { private get; set; }
+  public static (IStateRef<EmployeeMap> Employees, IStateVal<Config> Config) S { private get; set; }
 
   public static void AddEmployee(Employee employee) {
-    Store.Employees.Ref((ref Map<string, Employee> storeEmployees) => 
+    S.Employees.Ref((ref Map<string, Employee> storeEmployees) =>
       storeEmployees += (employee.Name, employee)
     );
   }
 
   public static bool AddEmployeePhone(string name, string phone) {
-    return Store.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
+    return S.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
       var employee = storeEmployees[name];
       if (employee is null) return false;
-      var newPhone = Store.Config.Val.PhoneCountryPrefix + phone;
+      var newPhone = S.Config.Val.PhoneCountryPrefix + phone;
       var mutatedEmployee = employee with { Phones = employee.Phones + newPhone };
       storeEmployees += (name, mutatedEmployee);
       return true;
     });
   }
 
-  public static Employee? GetEmployee(string name) => Store.Employees.Val[name];
+  public static Employee? GetEmployee(string name) => S.Employees.Val[name];
 
   public static IEnumerable<string> GetEmployeePhones(string name) {
     var employee = GetEmployee(name);
@@ -110,7 +116,7 @@ static class EmployeeLogic
 Notes:
 - `EmployeeLogic` is Logic - a collection of static (pure) methods.<br>
 - In this simple sample we have a dedicated Logic for a single `State` (`Employees`) however this is not mandatory and the grouping of Logic methods is a design decision.
-- `InitState` accepts the part of the Store granted by Store constructor. It is State that is responsible for granting access to Logic where needed. In this case `EmployeeLogic` gets read only access to `Config` and mutation access to `Employees`
+- `S` accepts the part of the Store that was granted by Store constructor. 
 - `AddEmployee` uses `Ref` to acquire a reference access to mutate the employees State and add/set an employee.
 Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
 - Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
@@ -121,58 +127,64 @@ Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `Lo
 **Main:**
 
 ```
-static void Main(string[] args) {
-  Data.AssertF(); // optional, check for F compliance
-
-  var store = new Store(); // instantiate store
-
-  var dave = new Employee("Dave", 30, new Set<string>());
-  var john = dave with { Name = "John" };
-
-  EmployeeLogic.AddEmployee(john);
-  var storeJohnOrg = EmployeeLogic.GetEmployee("John");
-  if (storeJohnOrg is null) return;
-  Log($"{ReferenceEquals(john, storeJohnOrg)}"); // true
-  Log($"{john==storeJohnOrg}"); // true
-
-  EmployeeLogic.AddEmployeePhone(john.Name, "4137123");
-  EmployeeLogic.AddEmployeePhone(john.Name, "4172385");
-  var storeJohnNew = EmployeeLogic.GetEmployee("John");
-  if (storeJohnNew is null) return;
-  Log($"{storeJohnOrg==storeJohnNew}"); // false
-
-  var storeJohnPhones = EmployeeLogic.GetEmployeePhones(john.Name);
-  Log(string.Join(",", storeJohnPhones)); //+614137123 , +614172385
-
-  // Lenses
-
-  var phonePrefixValLens = store.Config.Lens(c => c.PhoneCountryPrefix);
-  Log(phonePrefixValLens.Val); // "+61"
-
-  var phonePrefixRefLens = store.Config.Lens(
-    c => c.PhoneCountryPrefix, 
-    (c, v) => c = c with { PhoneCountryPrefix = v }
-  );
-  ChangePrefix(phonePrefixRefLens);
- 
-  Log(store.Config.Journal.ToString()); // "Config { PhoneCountryPrefix = +61 },Config { PhoneCountryPrefix = xx }"
+class Program {
+  static void Main(string[] args) {
+    Data.AssertF(); // optional, check for F compliance
+    var _ = new Store(); // instantiate store
+    TestLogic.Test();
+  }
 }
 
-static void ChangePrefix(IStateRef<ILens<string>> phonePrefixRefLens) {
-  phonePrefixRefLens.Ref((ref ILens<string> lensRef) => {
-    Log(lensRef.Lens); // "+61"
-    lensRef.Lens = "zz";
-    Log(lensRef.Lens); // "zz"
-    Log(phonePrefixRefLens.Val.Lens); // "zz"
-    lensRef.Lens = "xx";
-    Log(lensRef.Lens);// "xx 
-  });
-  Log(phonePrefixRefLens.Val.Lens); // "xx"
+class TestLogic {
+  public static (JournalingState<Config> Config, IStateVal<EmployeeMap> Employees) S { private get; set; }
+    
+  static void Log(string s) { Console.WriteLine(s); }
+
+  public static void Test() { 
+    var dave = new Employee("Dave", 30, new Set<string>());
+    var john = dave with { Name = "John" };
+
+    EmployeeLogic.AddEmployee(john);
+    var storeJohnOrg = EmployeeLogic.GetEmployee("John");
+    if (storeJohnOrg is null) return;
+    Log($"{ReferenceEquals(john, storeJohnOrg)}"); // true
+    Log($"{john==storeJohnOrg}"); // true
+
+    EmployeeLogic.AddEmployeePhone(john.Name, "4137123");
+    EmployeeLogic.AddEmployeePhone(john.Name, "4172385");
+    var storeJohnNew = EmployeeLogic.GetEmployee("John");
+    if (storeJohnNew is null) return;
+    Log($"{storeJohnOrg==storeJohnNew}"); // false
+
+    var storeJohnPhones = EmployeeLogic.GetEmployeePhones(john.Name);
+    Log(string.Join(",", storeJohnPhones)); //+614137123 , +614172385
+
+    // Lenses
+
+    var phonePrefixValLens = S.Config.Lens(c => c.PhoneCountryPrefix); // Val lens
+    Log(phonePrefixValLens.Val); // "+61"
+
+    var phonePrefixRefLens = S.Config.Lens( // Ref lens
+      c => c.PhoneCountryPrefix, 
+      (c, v) => c = c with { PhoneCountryPrefix = v }
+    );
+    ChangePrefix(phonePrefixRefLens);
+
+    Log(S.Config.Journal.ToString()); // "Config { PhoneCountryPrefix = +61 },Config { PhoneCountryPrefix = +01 }"
+  }
+
+  static void ChangePrefix(IStateRef<ILens<string>> phonePrefixRefLens) {
+    phonePrefixRefLens.Ref((ref ILens<string> lensRef) => {
+      lensRef.Lens = "+01";
+      Log(lensRef.Lens); // "+01"
+      Log(phonePrefixRefLens.Val.Lens); // "+01"
+    });
+  }
 }
 ```
 Notes:
-- Main is also Logic.
-- Main is threadsafe as all objects are immutable. Locking is only used where a State is mutated.
+- `Program` and `TestLogic` are Logic - a collection of static (pure) methods.<br>
 - `Data.AssertF()` does nothing in Release mode. In Debug mode it will reflect over all the classes in the assembly and throw exceptions where it detects deviations from F standards. This is useful to ensure the entire project uses a 'functional' paradigm
-- The store is instantiated when the program starts and a reference to it is held throughout. This can alternatively done via ie `AddSingleton` dependency injection.  
+- The store is instantiated when the program starts and a reference to it is held throughout. This can alternatively done via ie `AddSingleton` dependency injection.
+- Lenses are useful to grant another component/function access to only a part of a given state.
 
