@@ -12,8 +12,8 @@ Note that value semantics mean that equality checks (ie using ==) can be expensi
 Wrapper around ImmutableList  
 <br>
 `Seq()` -> creates and empty Seq  
-`Seq(IEnumerable<T> t)` -> creates a Seq from another collection  
-`Seq(params T[] p)` -> creates a Seq from a list of values (ie `new Seq<int>(1, 2, 3)`)  
+`Seq(params T[] items)` -> creates a Seq from a list of values (ie `new Seq<int>(1, 2, 3)`)  
+`Seq(params IEnumerable<T>?[] items)` -> creates a Seq from other collections  
   
 `bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -51,8 +51,8 @@ The following methods are identical to the ones in the underlying `ImmutableList
 Wrapper around ImmutableHashSet  
 <br>
 `Set()` -> creates and empty Set  
-`Set(IEnumerable<T> t)` -> creates a Set from another collection  
-`Set(params T[] p)` -> creates a Set from a list of values (ie `new Set<int>(1, 2, 3)`)  
+`Set(params T[] items)` -> creates a Set from a list of values (ie `new Set<int>(1, 2, 3)`)  
+`Set(params IEnumerable<T>?[] items)` -> creates a Set from other collections  
   
 `bool Equals(Set<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -71,10 +71,11 @@ The following methods are identical to the ones in the underlying `ImmutableHash
 ## Map&lt;TKey,TValue&gt;
 Wrapper around ImmutableDictionary  
 <br>
-`Map()` -> creates and empty Seq  
-`Map(IEnumerable<(TKey key, TValue val)> t)` -> creates a Map from another collection  
-`Map(IEnumerable<KeyValuePair<TKey, TValue>> t)` -> creates a Map from another collection  
-`Map(params (TKey key, TValue val)[] p)` -> creates a Map from a list of values (ie `new Map<int, DateTime>((5, DateTime.Now), (8, DateTime.UtcNow))`)  
+`Map()` -> creates an empty Map
+`Map(TKey key, TValue val)` -> create a map with a single key/value 
+`Map(params (TKey key, TValue val)[]? items)` -> creates a Map from a list of values (ie `new Map<int, DateTime>((5, DateTime.Now), (8, DateTime.UtcNow))`)  
+`Map(params IEnumerable<(TKey key, TValue val)>?[] items)` -> creates a Map from other collections  
+`Map(params IEnumerable<KeyValuePair<TKey, TValue>>?[] items)` -> creates a Map from other collections  
   
 `bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -98,8 +99,8 @@ The following methods are identical to the ones in the underlying `ImmutableDict
 Wrapper around ImmutableQueue  
 <br>
 `Que()` -> creates and empty Que  
-`Que(IEnumerable<T> t)` -> creates a Que from another collection  
-`Que(params T[] p)` -> creates a Que from a list of values (ie `new Que<int>(1, 2, 3)`)  
+`Que(params T[] items)` -> creates a Que from a list of values (ie `new Que<int>(1, 2, 3)`)  
+`Que(params IEnumerable<T>?[] items)` -> creates a Que from other collections  
   
 `bool Equals(Que<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
