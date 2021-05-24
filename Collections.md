@@ -1,6 +1,6 @@
 Data versions of common collections with added features. 
 
-The collections are similar to the .NET immutable containers (`Seq<T>` to `ImmutableList`, `Set<T>` to `ImmutableHashSet`, `Map<TKey, TValue>` to `ImmutableDictionary`, `Que<T>` to `ImmutableQueue`), however they have value semantics and therefore qualify as Data.
+The collections are similar to the .NET immutable containers (`Lst<T>` to `ImmutableList`, `Set<T>` to `ImmutableHashSet`, `Map<TKey, TValue>` to `ImmutableDictionary`, `Que<T>` to `ImmutableQueue`), however they have value semantics and therefore qualify as Data.
 
 In addition these collections has extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
 
@@ -8,28 +8,28 @@ For methods that return a mutation of the collection, F prefers returning null t
 
 Note that value semantics mean that equality checks (ie using ==) can be expensive. 
 
-## Seq&lt;T&gt;
+## Lst&lt;T&gt;
 Wrapper around ImmutableList  
 <br>
-`Seq()` -> creates and empty Seq  
-`Seq(params T[] items)` -> creates a Seq from a list of values (ie `new Seq<int>(1, 2, 3)`)  
-`Seq(params IEnumerable<T>?[] items)` -> creates a Seq from other collections  
+`Lst()` -> creates and empty Lst  
+`Lst(params T[] items)` -> creates a Lst from a list of values (ie `new Lst<int>(1, 2, 3)`)  
+`Lst(params IEnumerable<T>?[] items)` -> creates a Lst from other collections  
   
-`bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
+`bool Equals(Lst<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
   
 `string ToString()` -> comma separated dump of values  
 
-`static Seq<T> operator +(Seq<T> o, T v)` -> add item (ie `seq+v` or `seq+=v`)  
-`static Seq<T> operator +(Seq<T> o, IEnumerable<T> items)` -> add items (ie, `seq += seq2`)  
-`static Seq<T> operator -(Seq<T> o, T v)` -> remove item (ie `seq-v` or `seq-=v`)  
-`static Seq<T> operator -(Seq<T> o, IEnumerable<T> items)` -> remove items (ie, `seq -= seq2`)  
-`static Seq<T> operator -(Seq<T> o, Predicate<T> match)` -> remove matching (ie, `seq -= (v => v.Name="John")`)  
+`static Lst<T> operator +(Lst<T> o, T v)` -> add item (ie `lst+v` or `lst+=v`)  
+`static Lst<T> operator +(Lst<T> o, IEnumerable<T> items)` -> add items (ie, `lst += lst2`)  
+`static Lst<T> operator -(Lst<T> o, T v)` -> remove item (ie `lst-v` or `lst-=v`)  
+`static Lst<T> operator -(Lst<T> o, IEnumerable<T> items)` -> remove items (ie, `lst -= lst2`)  
+`static Lst<T> operator -(Lst<T> o, Predicate<T> match)` -> remove matching (ie, `lst -= (v => v.Name="John")`)  
   
-`T? this[int index]` -> get value (ie, `seq[5]`)  
+`T? this[int index]` -> get value (ie, `lst[5]`)  
 &nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `T` is a non-nullable reference type)  
   
-`bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
+`bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=lst.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
 
 `T? Find(Predicate<T> match)` -> find value
@@ -77,7 +77,7 @@ Wrapper around ImmutableDictionary
 `Map(params IEnumerable<(TKey key, TValue val)>?[] items)` -> creates a Map from other collections  
 `Map(params IEnumerable<KeyValuePair<TKey, TValue>>?[] items)` -> creates a Map from other collections  
   
-`bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
+`bool Equals(Lst<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
   
 `string ToString()` -> comma separated dump of values  
@@ -125,7 +125,7 @@ Wrapper around ImmutableArray
 `Arr(IEnumerable<T> t)` -> creates a Arr from another collection  
 `Arr(params T[] p)` -> creates a Arr from a list of values (ie `new Arr<int>(1, 2, 3)`)  
   
-`bool Equals(Seq<T>? obj)` -> value equality (compare all values)  
+`bool Equals(Lst<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
   
 `string ToString()` -> comma separated dump of values  
@@ -136,10 +136,10 @@ Wrapper around ImmutableArray
 `static Arr<T> operator -(Arr<T> o, IEnumerable<T> items)` -> remove items (ie, `arr -= arr2`)  
 `static Arr<T> operator -(Arr<T> o, Predicate<T> match)` -> remove matching (ie, `arr -= (v => v.Name="John")`)  
   
-`T? this[int index]` -> get value (ie, `seq[5]`)  
+`T? this[int index]` -> get value (ie, `lst[5]`)  
 &nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `T` is a non-nullable reference type)  
   
-`bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=seq.Get(5, out var v)`),  
+`bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=lst.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)    
 <br>
 The following methods are identical to the ones in the underlying `ImmutableArray`:  
