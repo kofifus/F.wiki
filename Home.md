@@ -30,7 +30,7 @@ A debug mode runtime verifier is provided to assert all types in a solution are 
 
 **[Collections](https://github.com/kofifus/F/wiki/Collections)**  
 
-Data (immutable with value semantics) versions of .NET collections with enhanced API (Seq, Set, Map, Que, Arr).
+Data (immutable with value semantics) versions of .NET collections with enhanced API (Lst, Set, Map, Que, Arr).
 
 **[State](https://github.com/kofifus/F/wiki/State)**
 
