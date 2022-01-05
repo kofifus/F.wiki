@@ -12,13 +12,14 @@ An OOP program will have objects of type 'Employee' that know their name and add
 A 'functional' paradigm will have an immutable 'EmployeeRecord' (Data) having name and address, a separate 'EmployeeArchive' State with clear access/mutation/archiving mechanisms, and 'HR' Logic that can ie fetch an Employee record from the Archive and change it's address etc.<br>
 This is a vast topic but in short decoupling Data, State and Logic will give you programming superpowers.  A good summary of the benefit of a such a 'functional' approach vs OOP can be found [here](https://clojure.org/about/state) .
 <br><br>
+
 C# was developed as an OOP language where data state and logic are strongly coupled in classes. This makes coding in such a 'functional' paradigm challenging:
 - Creating immutable data with value semantics is challenging. C# immutable containers are cumbersome to use and have reference semantics. 
 - Encapsulating a state with its access/mutation API is challenging.
 - Stateless logic can be expressed by static classes and functions
 <br>  
 The purpose of the F package is to greatly simplify the creation of Data, and to provide a mechanism for creating, accessing and mutating States without sacrificing efficiency.
-<br><br>
+
 ## Components
 <br><br>
 **[Data](https://github.com/kofifus/F/wiki/Data)**
