@@ -11,7 +11,7 @@ A desirable 'functional' programming paradigm (as opposed to classic OOP) is one
 An OOP program will have objects of type 'Employee' that know their name and address and can 'ChangeAddress()', and a collection of Employee objects storing all instances. While this design may be useful for some scenarios it has major limitations: Archiving/journaling/reasoning about Employee changes is difficult as there is no control on where/when such changes happen, multithreading is difficult as every Employee instance can change its internal state, refactoring/reusing logic and data is difficult as they are coupled together with the state.<br><br>
 A 'functional' paradigm will have an immutable 'EmployeeRecord' (Data) having name and address, a separate 'EmployeeArchive' State with clear access/mutation/archiving mechanisms, and 'HR' Logic that can ie fetch an Employee record from the Archive and change it's address etc.<br>
 This is a vast topic but in short decoupling Data, State and Logic will give you programming superpowers.  A good summary of the benefit of a such a 'functional' approach vs OOP can be found [here](https://clojure.org/about/state) .
-
+<br><br>
 C# was developed as an OOP language where data state and logic are strongly coupled in classes. This makes coding in such a 'functional' paradigm challenging:
 - Creating immutable data with value semantics is challenging. C# immutable containers are cumbersome to use and have reference semantics. 
 - Encapsulating a state with its access/mutation API is challenging.
@@ -19,9 +19,8 @@ C# was developed as an OOP language where data state and logic are strongly coup
 <br>  
 The purpose of the F package is to greatly simplify the creation of Data, and to provide a mechanism for creating, accessing and mutating States without sacrificing efficiency.
 <br><br>
-  
 ## Components
-
+<br><br>
 **[Data](https://github.com/kofifus/F/wiki/Data)**
 
 Data in `F` is represented by classes implementing `IEquatable<T>` (ie records), where all fields are read only and are Data themselves. Some core types (ie strings, Tuples etc) are considered Data as well.<br>
