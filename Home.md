@@ -92,6 +92,14 @@ namespace ConsoleApp1.LogicNS {
     }
   }
 ```
+Notes:
+- `EmployeeModule` is a Logic Module - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `Config`.<br>
+- Using a separate namespace (`LogicNS`) that has access to the Data namespace (`DataNS`).
+- `AddEmployee` uses `Ref` to acquire a reference access to mutate the employees State and add/set an employee.
+Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
+- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
+- `AddEmployeePhone` uses `Config.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `Employees` in a threadsafe way - by using `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State.
+- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No lock is taken in this case so the result may be stale which is fine in this case. However the call is still threadsafe as the returned value (being `Data`) is immutable. 
 <br>
 
 **Main:**
@@ -154,14 +162,6 @@ static void Main() {
   //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 50 }
 }
 ```
-Notes:
-- `EmployeeModule` is a Logic Module - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `Config`.<br>
-- Using a separate namespace (`LogicNS`) that has access to the Data namespace (`DataNS`).
-- `AddEmployee` uses `Ref` to acquire a reference access to mutate the employees State and add/set an employee.
-Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
-- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
-- `AddEmployeePhone` uses `Config.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `Employees` in a threadsafe way - by using `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State.
-- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No lock is taken in this case so the result may be stale which is fine in this case. However the call is still threadsafe as the returned value (being `Data`) is immutable. 
 
 
 Notes:
