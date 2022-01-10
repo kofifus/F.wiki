@@ -8,25 +8,21 @@ A desirable 'functional' programming paradigm (as opposed to classic OOP) is one
 - **[State](https://github.com/kofifus/F/wiki/State)** represents 'storage'. It provide the API for access and mutation of its internally stored Data. A State cannot mutate other States or use any Logic. A State can be publicly available or only passed to Logic where/as needed. 
 - **Logic** represents 'behavior'. Is is pure functionality that links program input and State(s). Logic mutate the State(s) it has access to.
 <br>  
-An OOP program will have objects of type 'Employee' that know their name and address and can 'ChangeAddress()', and a collection of Employee objects storing all instances. While this design may be useful for some scenarios it has major limitations: Archiving/journaling/reasoning about Employee changes is difficult as there is no control on where/when such changes happen, multithreading is difficult as every Employee instance can change its internal state, refactoring/reusing logic and data is difficult as they are coupled together with the state.<br><br>
-A 'functional' paradigm will have an immutable 'EmployeeRecord' (Data) having name and address, a separate 'EmployeeArchive' State with clear access/mutation/archiving mechanisms, and 'HR' Logic that can ie fetch an Employee record from the Archive and change it's address etc.<br>
-This is a vast topic but in short decoupling Data, State and Logic will give you programming superpowers.  A good summary of the benefit of a such a 'functional' approach vs OOP can be found [here](https://clojure.org/about/state) .
+An OOP program will have objects of type 'Employee' that know their name and address and can 'ChangeAddress()', and a collection of Employee objects storing all instances. This design has major limitations: Archiving/journaling/reasoning about Employee changes is difficult as there is no control on where/when such changes happen, multithreading is difficult as every Employee instance can change its internal state, refactoring/reusing logic and data is difficult as they are coupled together with the state.<br><br>
+A 'functional' paradigm will have an immutable 'EmployeeRecord' (Data), a separate 'EmployeeArchive' State with clear access/mutation/archiving mechanisms, and 'HR' Logic that can ie fetch an Employee record from the Archive and change it's address etc.<br>
+Decoupling Data, State and Logic will give you programming superpowers. A good summary of the benefit of a such a 'functional' approach vs OOP can be found [here](https://clojure.org/about/state) .
 <br><br>
 
-C# was developed as an OOP language where data state and logic are strongly coupled in classes. This makes coding in such a 'functional' paradigm challenging:
-- Creating immutable data with value semantics is challenging. C# immutable containers are cumbersome to use and have reference semantics. 
-- Encapsulating a state with its access/mutation API is challenging.
-- Stateless logic can be expressed by static classes and functions
+C# was developed as an OOP language where data state and logic are strongly coupled in classes. This makes coding in a 'functional' paradigm challenging:
+Creating immutable data with value semantics is challenging. It is hard to enforce immutability and the immutable containers are cumbersome to use and have reference semantics. In addition Encapsulating a state with its access/mutation API is challenging.
 <br>  
-The purpose of the F package is to greatly simplify the creation of Data, and to provide a mechanism for creating, accessing and mutating States without sacrificing efficiency.
-
-## Components
+The purpose of the F package is to simplify the creation of Data, provide a mechanism for creating, accessing and mutating State, and provide a clear way for encapsulating Logic.
 <br><br>
+## Components
+
 **[Data](https://github.com/kofifus/F/wiki/Data)**
 
-Data in `F` is represented by classes implementing `IEquatable<T>` (ie records), where all fields are read only and are Data themselves. Some core types (ie strings, Tuples etc) are considered Data as well.<br>
-
-A debug mode runtime verifier is provided to assert all types in a solution are Data.
+Data in `F` is represented by classes implementing `IEquatable<T>` (ie records), where all fields are read only and are Data themselves. Some core types (ie strings, DateTime etc) are considered Data as well.<br>
 
 **[Collections](https://github.com/kofifus/F/wiki/Collections)**  
 
@@ -36,6 +32,8 @@ Data (immutable with value semantics) versions of .NET collections with enhanced
 
 Encapsulate a Data object so that the _only_ way to access/mutate it is through clearly defined mechanisms. Two concrete implementations are provided - `LockedState` which provides thread safety by locking on mutation, and `JournaledLockedState` which also archive previous versions of the State.
 <br><br>
+A debug mode runtime verifier is provided to assert all types in a solution are Data.
+
 ## Usage
 
 While it will definitely work to mix in elements of `F` into a project, the recommended usage is to structure your entire code to decouple Data State and Logic and using `F` throughout. A debug mode runtime verifier is included (`Data.AssertF()`).<br><br>
