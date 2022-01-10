@@ -1,10 +1,10 @@
 Data versions of common collections with added features. 
 
-The collections are similar to the .NET immutable containers (`Lst<T>` to `ImmutableList`, `Set<T>` to `ImmutableHashSet`, `Map<TKey, TValue>` to `ImmutableDictionary`, `Que<T>` to `ImmutableQueue`), however they have value semantics and therefore qualify as Data.
+The collections are similar to the .NET immutable containers however they have value semantics and therefore qualify as Data.
 
-In addition these collections has extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
+In addition these collections have extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
 
-For methods that return a mutation of the collection, F prefers returning null to throwing exceptions where possible 
+For methods that return an element in the collection or a mutation of the collection, F prefers returning null to throwing exceptions where possible. 
 
 Note that value semantics mean that equality checks (ie using ==) can be expensive. 
 
@@ -68,6 +68,11 @@ Wrapper around ImmutableHashSet
 The following methods are identical to the ones in the underlying `ImmutableHashSet`:  
 `Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, `ToBuilder`, `Union`
 
+## OrderedSet&lt;T&gt;
+Wrapper around SortedImmutableHashSet  
+<br>
+Similar to `Set` except that it is sorted and have the `WithComparer` method of SortedImmutableHashSet  
+
 ## Map&lt;TKey,TValue&gt;
 Wrapper around ImmutableDictionary  
 <br>
@@ -94,6 +99,11 @@ Wrapper around ImmutableDictionary
 
 The following methods are identical to the ones in the underlying `ImmutableDictionary`:  
 `Add`, `AddRange`, `Contains`, `ContainsKey`, `ContainsValue`, `Count`, `GetEnumerator`, `IsEmpty`, `KeyComparer`, `Keys`, `Remove`, `RemoveRange`, `SetItem`, `SetItems`, `ToBuilder`, `TryGetKey`, `TryGetValue`, `ValueComparer`, `Values`
+
+## OrderedMap&lt;TKey,TValue&gt;
+Wrapper around SortedImmutableDictionary  
+<br>
+Similar to `Map` except that it is sorted and have the `WithComparers` method of SortedImmutableMap 
  
 ## Que&lt;T&gt;
 Wrapper around ImmutableQueue  
