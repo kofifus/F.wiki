@@ -6,7 +6,7 @@ C# support for decoupling Data, State and Logic
 A desirable 'functional' programming paradigm (as opposed to classic OOP) is one in which there is clear separation between Data, State and Logic:
 - **[Data](https://github.com/kofifus/F/wiki/Data)** represents 'information'. Data is immutable (cannot change once created) and has value semantics (for equality etc). Data may contain methods returning it's values or their derivatives, and also methods that return new mutations of itself. However its methods do not interact with States, Logic or external resources.
 - **[State](https://github.com/kofifus/F/wiki/State)** represents 'storage'. It provide the API for access and mutation of its internally stored Data. A State cannot mutate other States or use any Logic. A State can be publicly available or only passed to Logic where/as needed. 
-- **Logic** represents 'behavior'. Is is pure functionality that links program input and State(s). Logic mutate the State(s) it has access to.
+- **[Logic](https://github.com/kofifus/F/wiki/Logic)** represents 'behavior'. Is is pure functionality that links program input and State(s). Logic mutate the State(s) it has access to.
 <br>  
 An OOP program will have objects of type 'Employee' that know their name and address and can 'ChangeAddress()', and a collection of Employee objects storing all instances. This design has major limitations: Archiving/journaling/reasoning about Employee changes is difficult as there is no control on where/when such changes happen, multithreading is difficult as every Employee instance can change its internal state, refactoring/reusing logic and data is difficult as they are coupled together with the state.<br><br>
 A 'functional' paradigm will have an immutable 'EmployeeRecord' (Data), a separate 'EmployeeArchive' State with clear access/mutation/archiving mechanisms, and 'HR' Logic that can ie fetch an Employee record from the Archive and change it's address etc.<br>
@@ -20,19 +20,17 @@ The purpose of the F package is to simplify the creation of Data, provide a mech
 <br><br>
 ## Components
 
-**[Data](https://github.com/kofifus/F/wiki/Data)**
-
-Data in `F` is represented by classes implementing `IEquatable<T>` (ie records), where all fields are read only and are Data themselves. Some core types (ie strings, DateTime etc) are considered Data as well.<br>
-
 **[Collections](https://github.com/kofifus/F/wiki/Collections)**  
 
 Data (immutable with value semantics) versions of .NET collections with enhanced API (Lst, Set, Map, Que, Arr).
 
 **[State](https://github.com/kofifus/F/wiki/State)**
 
-Encapsulate a Data object so that the _only_ way to access/mutate it is through clearly defined mechanisms. Two concrete implementations are provided - `LockedState` which provides thread safety by locking on mutation, and `JournaledLockedState` which also archive previous versions of the State.
-<br><br>
-A debug mode runtime verifier is provided to assert all types in a solution are Data.
+Encapsulate a Data object so that the _only_ way to access/mutate it is through clearly defined mechanisms. Three concrete implementations are provided - `LockedState` which provides thread safety by locking on mutation, and `JournalLockedState` which also archive previous versions of the State, and `ObserverState` which triggers events on state access.
+
+**[AssertF](https://github.com/kofifus/F/wiki/AssertF)**
+
+A debug time verifier that tries to ensure separation of Data, State and Logic etc.
 
 ## Usage
 
