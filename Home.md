@@ -22,7 +22,7 @@ The purpose of the F package is to simplify the creation of Data, provide a mech
 
 **[Collections](https://github.com/kofifus/F/wiki/Collections)**  
 
-Data (immutable with value semantics) versions of .NET collections with enhanced API (Lst, Set, Map, Que, Arr).
+Data (immutable with value semantics) versions of .NET collections with enhanced API (Lst, Set, SortedSet, Map, SortedMap, Que, Arr).
 
 **[State](https://github.com/kofifus/F/wiki/State)**
 
@@ -31,11 +31,11 @@ Encapsulate a Data object so that the _only_ way to access/mutate it is through 
 **[AssertF](https://github.com/kofifus/F/wiki/AssertF)**
 
 A debug time verifier that tries to ensure separation of Data, State and Logic etc.
-
+<br><br>
 ## Usage
 
-While it will definitely work to mix in elements of `F` into a project, the recommended usage is to structure your entire code to decouple Data State and Logic and using `F` throughout. A debug mode runtime verifier is included (`Data.AssertF()`).<br><br>
-Inevitably in many cases, some .NET types that are not Data have to be used. In some of these cases it is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State` (an example is given of encapsulating `JToken` in this way). Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not immutable) and have to be managed carefully. 
+While it will definitely work to mix in elements of `F` into a project, experience have shown it is much better to structure your entire code to decouple Data State and Logic to use `F` throughout and calling [AssertF](https://github.com/kofifus/F/wiki/AssertF) for verifying.<br><br>
+Inevitably, in many cases, some .NET types that are not `Data` have to be used. In some of these cases it is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State` (an example is given of encapsulating `JToken` in this way). Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not immutable) and have to be managed carefully. 
 <br><br>
 ## Example
 
