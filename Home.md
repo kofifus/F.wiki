@@ -41,28 +41,128 @@ Inevitably, in many cases, some .NET types that are not `Data` have to be used. 
 
 **Data:**
 ```
-record Employee(string Name, int Age, Set<string> Phones);
-record Config(string PhoneCountryPrefix);
+namespace MyApp.DataNS {
+  record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
+  record Employee(string Name, int Age, Set<string> Phones);
+  record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
+}
 ```
 
 Notes:
+- Using a separate namespace (`DataNS`), while not strictly necessary ensures `Data` does not access any `State` or `Logic`.
 - `Set` is a Data version of List, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). This means `Employee` is Data as well and so can be ie stored in a `Set` or be itself a key in an `Map`.<br>
+- Inheriting `MapBase`, makes `EmployeesMapData` a separate type without having to manually create a new record that composes a `Map`.<br>
 <br>
 
-**State:**
+**Logic:**
 ```
-using EmployeeMap = Map<string, Employee>;
+namespace ConsoleApp1.LogicNS {
+  using ConsoleApp1.DataNS;
 
-record Store {
-  readonly JournalingState<Config> Config = new(new("+61"));
-  readonly LockedState<EmployeeMap> Employees = new(new());
+  record EmployeeModule {
+    readonly IStateRef<EmployeesMapData> EmployeesMapState;
+    readonly IStateVal<ConfigData> Config;
 
-  public Store() {
-    EmployeeLogic.S = (Employees.AsRef, Config.AsVal);
-    TestLogic.S = (Config, Employees.AsVal);
+    public EmployeeModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> config)
+      => (EmployeesMapState, Config) = (employeesMapState, config);
+
+    public void AddEmployee(EmployeeData employee) {
+      EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+        if (storeEmployees.Count > Config.Val.MaxEmployees) return; // Val returns the current value
+        storeEmployees += (employee.Name, employee); // add to map with + operator
+      });
+    }
+
+    public bool AddEmployeePhone(string name, string phone) {
+      return EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+        var employee = storeEmployees[name]; // returns null when not found
+        if (employee is null) return false;
+        var newPhone = Config.Val.PhoneCountryPrefix + phone;
+        var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; // new mutated copy
+        storeEmployees += (name, mutatedEmployee);
+        return true; // result of Ref operation
+      });
+    }
+
+    public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val[name];
+
+    public Set<string> GetEmployeePhones(string name) {
+      var employee = GetEmployee(name);
+      return employee is object ? employee.Phones : new();
+    }
   }
+```
+<br>
+
+**Main:**
+```
+static void Main() {
+  F.Data.AssertF(); // test for F compliance in debug mode
+
+  var a = new Lst<int>(1, 2, 3);
+  var b = new Lst<int>(1, 2, 3);
+  Log($"{a.Equals(b)}"); // true
+  Log($"{a == b}"); // true
+
+  // create a locking (thread safe) journaling state holding configuration
+  var defaultConfig = new ConfigData("+61", 100);
+  var configState = new JournalLockedState<ConfigData>(defaultConfig);
+
+  // create a locking (thread safe) state for the employees repository
+  var emptyEmployeesMap = new EmployeesMapData();
+  var employeesMapState = new LockedState<EmployeesMapData>(emptyEmployeesMap);
+
+  // initilize a module for managing employeesMapState
+  var employees = new EmployeeModule(employeesMapState.ToIRef, configState.ToIVal);
+
+  // create two employees
+  var dave = new EmployeeData("Dave", 30, new Set<string>());
+  var john = dave with { Name = "John" };
+
+  // add John to the repository (employeesMapState)
+  employees.AddEmployee(dave);
+  employees.AddEmployee(john);
+
+  // get John from the repository
+  var repJohn = employeesMapState.Val["John"];
+  if (repJohn is null) return;
+
+  Log($"{ReferenceEquals(john, repJohn)}"); // true
+  Log($"{ReferenceEquals(john, employees.GetEmployee("John"))}"); // true
+  Log($"{john == repJohn}"); // true
+
+  // add phones to the John record in the repository
+  employees.AddEmployeePhone("John", "4137123");
+  employees.AddEmployeePhone("John", "4172385");
+  var repJohnNew = employees.GetEmployee("John");
+  if (repJohnNew is null) return;
+  Log($"{repJohn == repJohnNew}"); // false
+
+  var repJohnPhones = employees.GetEmployeePhones("John");
+  Log(string.Join(",", repJohnPhones)); // +614172385, +614137123
+
+  // Create a lense to a field of the config state
+  var phonePrefixValLens = configState.Lens(c => c.PhoneCountryPrefix); // lens to PhoneCountryPrefix
+  Log(phonePrefixValLens.Val); // "+61"
+
+  // update configuration MaxEmployees 
+  configState.Ref((ref ConfigData configData) => configData = configData with { MaxEmployees = 50 });
+
+  // show the configuration change journal
+  Log(configState.Journal.ToString('\n'));
+  //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 100 }
+  //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 50 }
 }
 ```
+Notes:
+- `EmployeeModule` is a Logic Module - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `Config`.<br>
+- Using a separate namespace (`LogicNS`) that has access to the Data namespace (`DataNS`).
+- `AddEmployee` uses `Ref` to acquire a reference access to mutate the employees State and add/set an employee.
+Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
+- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
+- `AddEmployeePhone` uses `Config.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `Employees` in a threadsafe way - by using `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State.
+- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No lock is taken in this case so the result may be stale which is fine in this case. However the call is still threadsafe as the returned value (being `Data`) is immutable. 
+
 
 Notes:
 - In this sample both `Config`the `Employees` State is part of a single point of truth `Store` which is convenient. 
@@ -78,105 +178,8 @@ Using `Ref` hides locking and eliminate multithreading issues where locking was 
 
 <br>
 
-**Logic:**
-```
-static class EmployeeLogic
-  public static (IStateRef<EmployeeMap> Employees, IStateVal<Config> Config) S { private get; set; }
-
-  public static void AddEmployee(Employee employee) {
-    S.Employees.Ref((ref Map<string, Employee> storeEmployees) =>
-      storeEmployees += (employee.Name, employee)
-    );
-  }
-
-  public static bool AddEmployeePhone(string name, string phone) {
-    return S.Employees.Ref((ref Map<string, Employee> storeEmployees) => {
-      var employee = storeEmployees[name];
-      if (employee is null) return false;
-      var newPhone = S.Config.Val.PhoneCountryPrefix + phone;
-      var mutatedEmployee = employee with { Phones = employee.Phones + newPhone };
-      storeEmployees += (name, mutatedEmployee);
-      return true;
-    });
-  }
-
-  public static Employee? GetEmployee(string name) => S.Employees.Val[name];
-
-  public static IEnumerable<string> GetEmployeePhones(string name) {
-    var employee = GetEmployee(name);
-    return employee is object ? employee.Phones : Enumerable.Empty<string>();
-  }
-}
-```
-
-Notes:
-- `EmployeeLogic` is Logic - a collection of static (pure) methods.<br>
-- In this simple sample we have a dedicated Logic for a single `State` (`Employees`) however this is not mandatory and the grouping of Logic methods is a design decision.
-- `S` accepts the part of the Store that was granted by Store constructor. 
-- `AddEmployee` uses `Ref` to acquire a reference access to mutate the employees State and add/set an employee.
-Using `Ref` is the _only_ way to change `Store.Employee` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
-- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
-- `AddEmployeePhone` uses `Store.Config.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `Employees` in a threadsafe way - by useing `with` to calculate and return a mutation of storeEmployees with a mutated Phones property, and assign it to back to the State.
-- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No lock is taken in this case so the result may be stale which is fine in this case. However the call is still threadsafe as the returned value (being an `FData`) is immutable. This kind of threadsafe access to possibly stale values wherever possible adds great efficiency.
 <br>
 
-**Main:**
-
-```
-class Program {
-  static void Main(string[] args) {
-    Data.AssertF(); // optional, check for F compliance
-    var _ = new Store(); // instantiate store
-    TestLogic.Test();
-  }
-}
-
-class TestLogic {
-  public static (JournalingState<Config> Config, IStateVal<EmployeeMap> Employees) S { private get; set; }
-    
-  static void Log(string s) { Console.WriteLine(s); }
-
-  public static void Test() { 
-    var dave = new Employee("Dave", 30, new Set<string>());
-    var john = dave with { Name = "John" };
-
-    EmployeeLogic.AddEmployee(john);
-    var storeJohnOrg = EmployeeLogic.GetEmployee("John");
-    if (storeJohnOrg is null) return;
-    Log($"{ReferenceEquals(john, storeJohnOrg)}"); // true
-    Log($"{john==storeJohnOrg}"); // true
-
-    EmployeeLogic.AddEmployeePhone(john.Name, "4137123");
-    EmployeeLogic.AddEmployeePhone(john.Name, "4172385");
-    var storeJohnNew = EmployeeLogic.GetEmployee("John");
-    if (storeJohnNew is null) return;
-    Log($"{storeJohnOrg==storeJohnNew}"); // false
-
-    var storeJohnPhones = EmployeeLogic.GetEmployeePhones(john.Name);
-    Log(string.Join(",", storeJohnPhones)); //+614137123 , +614172385
-
-    // Lenses
-
-    var phonePrefixValLens = S.Config.Lens(c => c.PhoneCountryPrefix); // Val lens
-    Log(phonePrefixValLens.Val); // "+61"
-
-    var phonePrefixRefLens = S.Config.Lens( // Ref lens
-      c => c.PhoneCountryPrefix, 
-      (c, v) => c = c with { PhoneCountryPrefix = v }
-    );
-    ChangePrefix(phonePrefixRefLens);
-
-    Log(S.Config.Journal.ToString()); // "Config { PhoneCountryPrefix = +61 },Config { PhoneCountryPrefix = +01 }"
-  }
-
-  static void ChangePrefix(IStateRef<ILens<string>> phonePrefixRefLens) {
-    phonePrefixRefLens.Ref((ref ILens<string> lensRef) => {
-      lensRef.Lens = "+01";
-      Log(lensRef.Lens); // "+01"
-      Log(phonePrefixRefLens.Val.Lens); // "+01"
-    });
-  }
-}
 ```
 Notes:
 - `Program` and `TestLogic` are Logic - a collection of static (pure) methods.<br>
