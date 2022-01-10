@@ -14,7 +14,7 @@ A Data type is an immutable class with value semantics:
 * `operator!=(o1, o2)` always returns the same as `!object.Equals(o1, o2)`
 <br/>
 
-`[FIgnore]` allows Data objects to have non-public mutable members. This is often used to cache values the first time they are calculated (ie the hashcode). In this case care should be taken that `Equals` and `GetHashCode` still provide correct value semantics..
+`[FIgnore]` allows Data objects to have non-public mutable members. This is often used to cache values the first time they are calculated (ie the hashcode). In this case care should be taken that `Equals` and `GetHashCode` still provide correct value semantics.
 
 The following core types are immutable with value semantics and are therefore considered by the `F` as Data: `byte`, `sbyte`, `short`, `int`, `long`, `ushort`, `uint`, `ulong`, `char`, `float`, `double`, `decimal`, `bool`, `string`, `DateTime`, `TimeSpan`, `DateTimeOffset`, `DBNull`, `Guid`, `Uri`, `Version`, `void`, `Enum`, `Tuple` and `Delegate`.
 <br/><br/>
