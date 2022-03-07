@@ -1,40 +1,69 @@
 # F
-C# support for decoupling Data, State and Logic
+C# support for functional programming
 <br><br>
 ## Motivation
 
-A desirable 'functional' programming paradigm (as opposed to classic OOP) is one in which there is clear separation between Data, State and Logic:
-- **[Data](https://github.com/kofifus/F/wiki/Data)** represents 'information'. Data is immutable (cannot change once created) and has value semantics (for equality etc). Data may contain methods returning it's values or their derivatives, and also methods that return new mutations of itself. However its methods do not interact with States, Logic or external resources.
-- **[State](https://github.com/kofifus/F/wiki/State)** represents 'storage'. It provide the API for access and mutation of its internally stored Data. A State cannot mutate other States or use any Logic. A State can be publicly available or only passed to Logic where/as needed. 
-- **[Logic](https://github.com/kofifus/F/wiki/Logic)** represents 'behavior'. Is is pure functionality that links program input and State(s). Logic mutate the State(s) it has access to.
-<br>  
-An OOP program will have objects of type 'Employee' that know their name and address and can 'ChangeAddress()', and a collection of Employee objects storing all instances. This design has major limitations: Archiving/journaling/reasoning about Employee changes is difficult as there is no control on where/when such changes happen, multithreading is difficult as every Employee instance can change its internal state, refactoring/reusing logic and data is difficult as they are coupled together with the state.<br><br>
-A 'functional' paradigm will have an immutable 'EmployeeRecord' (Data), a separate 'EmployeeArchive' State with clear access/mutation/archiving mechanisms, and 'HR' Logic that can ie fetch an Employee record from the Archive and change it's address etc.<br>
-Decoupling Data, State and Logic will give you programming superpowers. A good summary of the benefit of a such a 'functional' approach vs OOP can be found [here](https://clojure.org/about/state) .
-<br><br>
+C# was developed as an OOP language where data, state and logic are strongly coupled in instances of mutable classes. This makes coding in a 'functional' paradigm challenging:
 
-C# was developed as an OOP language where data state and logic are strongly coupled in classes. This makes coding in a 'functional' paradigm challenging:
-Creating immutable data with value semantics is challenging. It is hard to enforce immutability and the immutable containers are cumbersome to use and have reference semantics. In addition Encapsulating a state with its access/mutation API is challenging.
-<br>  
-The purpose of the F package is to simplify the creation of Data, provide a mechanism for creating, accessing and mutating State, and provide a clear way for encapsulating Logic.
-<br><br>
-## Components
+- Encapsulating a State and passing it around with dedicated access/mutation API (ie locking for thread safety) is challenging.  
 
-**[Collections](https://github.com/kofifus/F/wiki/Collections)**  
+- Creating immutable Data with value semantics is challenging and it is hard to enforce immutability. Also Immutable containers are cumbersome to use and have reference semantics. 
 
-Data (immutable with value semantics) versions of .NET collections with enhanced API (Lst, Set, SortedSet, Map, SortedMap, Que, Arr).
+- Encapsulating pure Logic is challenging. Using static classes for logic is cumbersome and requires passing relevant state to each function 
 
-**[State](https://github.com/kofifus/F/wiki/State)**
+<br />
 
-Encapsulate a Data object so that the _only_ way to access/mutate it is through clearly defined mechanisms. Three concrete implementations are provided - `LockedState` which provides thread safety by locking on mutation, and `JournalLockedState` which also archive previous versions of the State, and `ObserverState` which triggers events on state access.
 
-**[AssertF](https://github.com/kofifus/F/wiki/AssertF)**
+**F** attempts to provides support mechanism for the above allowing functional code in C#:
 
-A debug time verifier that tries to ensure separation of Data, State and Logic etc.
-<br><br>
+- A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State):
+```
+record PersonData(string Name, int Age);
+var personState = new LockedState<PersonData>(new ("John", 35)); // a locking state
+
+var localPerson = personState.Val; // thread safe access
+personState.Ref((ref PersonData personData) => personData = personData with { Age=40 }); // thread safe mutation 
+```
+
+- Debug time verifier ensuring all [Data](https://github.com/kofifus/F/wiki/Data) is immutable with value semantics ([AssertF](https://github.com/kofifus/F/wiki/AssertF))
+```
+record BadData(string Name, HashSet<int> Phones);
+void main() { AssertF(); } // throw exception BadData is not immutable
+```
+- Data (immutable with value semantics) versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API ande type safety
+```
+  record PhonesData : SetBase<PhonesData , string> Phones); // immutable hash set with value semantics as a unique type
+  record Employee(string Name, int Age, PhonesData Phones);
+
+  var john = new Employee("John", new("+195671243"));
+  var john = john with { Phones = john.Phones + "+196725611" }; // add phone 
+```
+
+- Encapsulating **[Logic](https://github.com/kofifus/F/wiki/Logic)** in "modules":
+```
+record PersonModule {
+  readonly IStateRef<PersonData> PersonState;
+  SomeModule(IStateRef<PersonData> personState) => PersonState = personState;
+
+  public void ChangeAge(int newAge) => PersonState.Ref((ref PersonData personData) => personData = personData with { Age=newAge })
+}
+
+class Main() {
+  public static PersonModule Person { get; private set; } = null!; // singleton
+ 
+  void Init() {
+    var personState = new LockedState<PersonData>(new ("John", 35));
+    Person = new(personState.ToIRef);
+  }
+}
+
+void SomeCode() => Main.Person.ChangeAge(20);
+```
+  
+
 ## Usage
 
-While it will definitely work to mix in elements of `F` into a project, experience have shown it is much better to structure your entire code to decouple Data State and Logic to use `F` throughout and calling [AssertF](https://github.com/kofifus/F/wiki/AssertF) for verifying.<br><br>
+While it will definitely work to mix in elements of `F` into a project, experience have shown it is much better to structure your entire code to decouple Data State and Logic using `F` throughout and calling [AssertF](https://github.com/kofifus/F/wiki/AssertF) for verifying.<br><br>
 Inevitably, in many cases, some .NET types that are not `Data` have to be used. In some of these cases it is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State` (an example is given of encapsulating `JToken` in this way). Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not immutable) and have to be managed carefully. 
 <br><br>
 ## Example
@@ -43,7 +72,8 @@ Inevitably, in many cases, some .NET types that are not `Data` have to be used. 
 ```
 namespace MyApp.DataNS {
   record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
-  record Employee(string Name, int Age, Set<string> Phones);
+  record PhonesData : SetBase<PhonesData , string> Phones);
+  record Employee(string Name, int Age, PhonesData  Phones);
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 }
 ```
