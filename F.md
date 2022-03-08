@@ -3,26 +3,33 @@ C# support for functional programming
 <br><br>
 ## Motivation
 
-C# was developed as an OOP language where data, state and logic are strongly coupled in instances of mutable classes. This makes coding in a 'functional' paradigm challenging:
+C# was developed as an OOP language where data, state and logic are strongly coupled in instances   
+of mutable classes. This makes coding in a 'functional' paradigm challenging:
 
-- Encapsulating a State and passing it around with dedicated access/mutation API (ie locking for thread safety) is challenging.  
+- Encapsulating a State and passing it around with dedicated access/mutation API (ie locking for   
+  thread safety) is challenging.  
 
-- Creating immutable Data with value semantics is challenging and it is hard to enforce immutability. Also Immutable containers are cumbersome to use and have reference semantics. 
+- Creating immutable Data with value semantics is challenging and it is hard to enforce immutability.  
+  Also Immutable containers are cumbersome to use and have reference semantics. 
 
-- Encapsulating pure Logic is challenging. Using static classes for logic is cumbersome and requires passing relevant state to each function 
+- Encapsulating pure Logic is challenging. Using static classes for logic is cumbersome and requires  
+  passing relevant states to each function 
 
 <br />
 
 
 **F** attempts to provides support mechanism for the above allowing functional code in C#:
 
-- A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State):
+- A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State). Support for lenses and  
+  combining states:
 ```
 record PersonData(string Name, int Age);
 var personState = new LockedState<PersonData>(new ("John", 35)); // a locking state
 
 var localPerson = personState.Val; // thread safe access
-personState.Ref((ref PersonData personData) => personData = personData with { Age=40 }); // thread safe mutation 
+personState.Ref((ref PersonData personData) => {
+  personData = personData with { Age=40 }; // thread safe mutation
+}); 
 ```
 
 - Debug time verifier ensuring all [Data](https://github.com/kofifus/F/wiki/Data) is immutable with value semantics ([AssertF](https://github.com/kofifus/F/wiki/AssertF))
@@ -30,34 +37,43 @@ personState.Ref((ref PersonData personData) => personData = personData with { Ag
 record BadData(string Name, HashSet<int> Phones);
 void main() { AssertF(); } // throw exception BadData is not immutable
 ```
-- Data (immutable with value semantics) versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API ande type safety
+- [Data](https://github.com/kofifus/F/wiki/Data) (immutable with value semantics) versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API and  
+  support for type safety:
 ```
-  record PhonesData : SetBase<PhonesData , string> Phones); // immutable hash set with value semantics as a unique type
-  record Employee(string Name, int Age, PhonesData Phones);
+  record PhonesData : SetBase<PhonesData, string>;
+  record EmployeeData(string Name, int Age, PhonesData Phones);
 
-  var john = new Employee("John", new("+195671243"));
-  var john = john with { Phones = john.Phones + "+196725611" }; // add phone 
+  var dave = new EmployeeData("Dave", 30, new());
+  var john = dave with { Name = "John" };
 ```
 
 - Encapsulating **[Logic](https://github.com/kofifus/F/wiki/Logic)** in "modules":
 ```
-record PersonModule {
-  readonly IStateRef<PersonData> PersonState;
-  SomeModule(IStateRef<PersonData> personState) => PersonState = personState;
+record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
-  public void ChangeAge(int newAge) => PersonState.Ref((ref PersonData personData) => personData = personData with { Age=newAge })
-}
+record EmployeesModule {
+  readonly IStateRef<EmployeesMapData> EmployeesMapState;
 
-class Main() {
-  public static PersonModule Person { get; private set; } = null!; // singleton
- 
-  void Init() {
-    var personState = new LockedState<PersonData>(new ("John", 35));
-    Person = new(personState.ToIRef);
+  public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState)
+      => EmployeesMapState = employeesMapState;
+
+  public void AddEmployee(EmployeeData employee) {
+    EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+      storeEmployees += (employee.Name, employee); 
+    });
   }
 }
 
-void SomeCode() => Main.Person.ChangeAge(20);
+class Main() {
+  public static EmployeesModule Employees { get; private set; } = null!; // singleton
+ 
+  void Init() {
+    var employeesMapState = new LockedState<EmployeesMapData>(new());
+    Employees = new(employeesMapState.ToIRef); 
+  }
+}
+
+void SomeCode() => Main.EmployeesModule.AddEmployee(new("Dave", 30, new()));
 ```
   
 
