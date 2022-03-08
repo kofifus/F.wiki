@@ -163,12 +163,21 @@ namespace ConsoleApp1.LogicNS {
 }
 ```
 Notes:
-- `EmployeeModule` is a Logic Module - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `ConfigState`.<br>
+- `EmployeeModule` is a Logic Module - it's only (private) fields are the `States` that its methods can  
+  access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only)  
+  access to `ConfigState`.<br>
 - Using a separate namespace (`LogicNS`) that has access to the Data namespace (`DataNS`).
-- `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
-- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient for immutable types.
-- `AddEmployeePhone` uses `ConfigState.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`. It then uses a `Ref` to mutate `EmployeesMapState`.
-- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No lock is taken in this case so the result may be stale which is fine in this case. However the call is still threadsafe as the returned value (being `Data`) is immutable. 
+- `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an  
+  employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
+  this operation is threadsafe (a lock is acquired internally).
+- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator  
+  overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable  
+  and convenient for immutable types.
+- `AddEmployeePhone` uses `ConfigState.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`.  
+  It then uses a `Ref` to mutate `EmployeesMapState`.
+- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No  
+  lock is taken in this case so the result may be stale which is fine in this case. However the call is  
+  still threadsafe as the returned value (being `Data`) is immutable. 
 <br>
 
 **Main:**
