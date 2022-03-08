@@ -84,7 +84,7 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
 ## Usage
 
 While it will definitely work to mix in elements of `F` into a project, experience have shown it is much better to structure your entire code to decouple Data State and Logic using `F` throughout and calling [AssertF](https://github.com/kofifus/F/wiki/AssertF) for verifying.<br><br>
-Inevitably, in many cases, some .NET types that are not `Data` have to be used. In some of these cases it is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State` (an example is given of encapsulating `JToken` in this way). Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not immutable) and have to be managed carefully. 
+Inevitably in many cases, some .NET types that are not `Data` have to be used. In some of these cases it is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State` (an example is given of encapsulating `JToken` in this way). Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not immutable) and have to be managed carefully using `[FIgnore]`. 
 <br><br>
 ## Example
 
@@ -92,8 +92,15 @@ Inevitably, in many cases, some .NET types that are not `Data` have to be used. 
 ```
 namespace MyApp.DataNS {
   record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
-  record PhonesData : SetBase<PhonesData , string> Phones);
-  record Employee(string Name, int Age, PhonesData  Phones);
+
+  record PhonesData : SetBase<PhonesData, string> {
+    public PhonesData() : base() { }
+    public PhonesData(params string[] phones) : base(phones) { }
+  }
+
+  record EmployeeData(string Name, int Age, PhonesData Phones);
+
+  // employee repository data, map of name to EmployeeData
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 }
 ```
@@ -106,14 +113,15 @@ Notes:
 
 **Logic:**
 ```
+// Logic module, API for state update
 namespace ConsoleApp1.LogicNS {
   using ConsoleApp1.DataNS;
 
-  record EmployeeModule {
+  record EmployeesModule {
     readonly IStateRef<EmployeesMapData> EmployeesMapState;
     readonly IStateVal<ConfigData> ConfigState;
 
-    public EmployeeModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
+    public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
       => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
 
     public void AddEmployee(EmployeeData employee) {
@@ -136,7 +144,7 @@ namespace ConsoleApp1.LogicNS {
 
     public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val[name];
 
-    public Set<string> GetEmployeePhones(string name) {
+    public PhonesData GetEmployeePhones(string name) {
       var employee = GetEmployee(name);
       return employee is object ? employee.Phones : new();
     }
@@ -154,10 +162,11 @@ Notes:
 
 **Main:**
 ```
-namespace ConsoleApp1.LogicNS {
   using ConsoleApp1.DataNS;
 
   class Program {
+    public static EmployeesModule Employees { get; private set; } = null!; // singleton
+
     static void Main() {
       F.Data.AssertF(); // test for F compliance in debug mode
 
@@ -171,36 +180,36 @@ namespace ConsoleApp1.LogicNS {
       var configState = new JournalLockedState<ConfigData>(defaultConfig);
 
       // create a locking (thread safe) state for the employees repository
-      var emptyEmployeesMap = new EmployeesMapData();
-      var employeesMapState = new LockedState<EmployeesMapData>(emptyEmployeesMap);
+      var employeesMapState = new LockedState<EmployeesMapData>(new());
 
       // initilize a module for managing employeesMapState
-      var employees = new EmployeeModule(employeesMapState.ToIRef, configState.ToIVal);
+      Employees = new(employeesMapState.ToIRef, configState.ToIVal);
 
       // create two employees
-      var dave = new EmployeeData("Dave", 30, new Set<string>());
+      var dave = new EmployeeData("Dave", 30, new("+65321457"));
       var john = dave with { Name = "John" };
 
       // add John to the repository (employeesMapState)
-      employees.AddEmployee(dave);
-      employees.AddEmployee(john);
+      Employees.AddEmployee(dave);
+      Employees.AddEmployee(dave);
+      Employees.AddEmployee(new("Dave", 30, new()));
 
       // get John from the repository
       var repJohn = employeesMapState.Val["John"];
       if (repJohn is null) return;
 
       Log($"{ReferenceEquals(john, repJohn)}"); // true
-      Log($"{ReferenceEquals(john, employees.GetEmployee("John"))}"); // true
+      Log($"{ReferenceEquals(john, Employees.GetEmployee("John"))}"); // true
       Log($"{john == repJohn}"); // true
 
       // add phones to the John record in the repository
-      employees.AddEmployeePhone("John", "4137123");
-      employees.AddEmployeePhone("John", "4172385");
-      var repJohnNew = employees.GetEmployee("John");
+      Employees.AddEmployeePhone("John", "4137123");
+      Employees.AddEmployeePhone("John", "4172385");
+      var repJohnNew = Employees.GetEmployee("John");
       if (repJohnNew is null) return;
       Log($"{repJohn == repJohnNew}"); // false
 
-      var repJohnPhones = employees.GetEmployeePhones("John");
+      var repJohnPhones = Employees.GetEmployeePhones("John");
       Log(string.Join(",", repJohnPhones)); // +614172385, +614137123
 
       // Create a lense to a field of the config state
