@@ -83,8 +83,13 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
 
 ## Usage
 
-While it will definitely work to mix in elements of `F` into a project, experience have shown it is much better to structure your entire code to decouple Data State and Logic using `F` throughout and calling [AssertF](https://github.com/kofifus/F/wiki/AssertF) for verifying.<br><br>
-Inevitably in many cases, some .NET types that are not `Data` have to be used. In some of these cases it is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State` (an example is given of encapsulating `JToken` in this way). Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not immutable) and have to be managed carefully using `[FIgnore]`. 
+While it will definitely work to mix in elements of `F` into a project, experience have shown it is much   
+better to structure your entire code to decouple Data State and Logic using `F` throughout and calling   
+[AssertF](https://github.com/kofifus/F/wiki/AssertF) for verifying.<br><br>
+Inevitably in many cases, some .NET types that are not `Data` have to be used. In some of these cases it  
+is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State`.  
+Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not   
+immutable) and have to be managed carefully using `[FIgnore]`. 
 <br><br>
 ## Example
 
@@ -106,9 +111,15 @@ namespace MyApp.DataNS {
 ```
 
 Notes:
-- Using a separate namespace (`DataNS`), while not strictly necessary ensures `Data` does not access any `State` or `Logic`.
-- `Set` is a Data version of List, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). This means `Employee` is Data as well and so can be ie stored in a `Set` or be itself a key in an `Map`.<br>
-- Inheriting `MapBase`, makes `EmployeesMapData` a separate type without having to manually create a new record that composes a `Map`.<br>
+- Using a separate namespace (`DataNS`), while not strictly necessary ensures no Data cannot access  
+  any State or Logic.
+- `SetBase` is the base class for the F version of List, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
+- Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` is a separate type a separate  
+  type without having to manually create a new record that composes a `Set`. 
+- As `PhonesData` is Data, `Employee` is Data as well and so can be ie stored in a `Set` or be itself  
+  a key in an `Map`.<br>
+- EmployeesMapData inherits MapBase and therefore is a separate type, immutable, and has value  
+  semantics. 
 <br>
 
 **Logic:**
