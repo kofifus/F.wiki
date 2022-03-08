@@ -1,4 +1,3 @@
-# F
 C# support for functional programming
 <br><br>
 ## Motivation
@@ -19,62 +18,69 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
 
 
 **F** attempts to provides support mechanism for the above allowing functional code in C#:
+<br/><br/>
 
 - A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State). Support for lenses and  
-  combining states:
-```
-record EmployeeData(string Name, int Age);
-var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
+  combining states:  
 
-var johnData = johnState.Val; // thread safe access
-johnState.Ref((ref EmployeeData johnData) => {
-  johnData = johnData with { Age=40 }; // thread safe mutation
-}); 
-```
+  ```
+  record EmployeeData(string Name, int Age);
+  var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
 
-- Debug time verifier ensuring all [Data](https://github.com/kofifus/F/wiki/Data) is immutable with value semantics ([AssertF](https://github.com/kofifus/F/wiki/AssertF))
-```
-record BadData(string Name, HashSet<int> Phones);
-void main() { AssertF(); } // throw exception BadData.Phones is not immutable
-```
+  var johnData = johnState.Val; // thread safe access
+
+  johnState.Ref((ref EmployeeData johnData) => {
+    johnData = johnData with { Age=40 }; // thread safe mutation
+  }); 
+  ```
+
+- Debug time verifier ensuring all [Data](https://github.com/kofifus/F/wiki/Data) is immutable with value semantics ([AssertF](https://github.com/kofifus/F/wiki/AssertF))  
+
+  ```
+  record BadData(string Name, HashSet<int> Phones);
+  void main() { AssertF(); } // throw exception BadData.Phones is not immutable
+  ```
+
 - [Data](https://github.com/kofifus/F/wiki/Data) (immutable with value semantics) versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API and  
-  support for type safety:
-```
-  record PhonesData : SetBase<PhonesData, string>;
-  record EmployeeData(string Name, int Age, PhonesData Phones);
+  support for type safety:  
 
-  var daveData = new EmployeeData("Dave", 30, new("+65321457"));
-  var daveData = daveData with { Phones = daveData.Phones + "+78901234" };
-```
+  ```
+  record EmployeeData(string Name, int Age, Set<string> Phones);
 
-- Encapsulating **[Logic](https://github.com/kofifus/F/wiki/Logic)** in "modules":
-```
-record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
+  var daveData = new EmployeeData("Dave", 30, new("65321457"));
+  daveData = daveData with { Phones = daveData.Phones + "78901234" };
+  ```
 
-record EmployeesModule {
-  readonly IStateRef<EmployeesMapData> EmployeesMapState;
+- Encapsulating pure **[Logic](https://github.com/kofifus/F/wiki/Logic)** in "modules"
+  that have access to specific states:  
 
-  public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState)
+  ```
+  record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
+
+  record EmployeesModule {
+    readonly IStateRef<EmployeesMapData> EmployeesMapState;
+
+    public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState)
       => EmployeesMapState = employeesMapState;
 
-  public void AddEmployee(EmployeeData employee) {
-    EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-      storeEmployees += (employee.Name, employee); 
-    });
+    public void AddEmployee(EmployeeData employee) {
+      EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+        storeEmployees += (employee.Name, employee); 
+      });
+    }
   }
-}
 
-class Main() {
-  public static EmployeesModule Employees { get; private set; } = null!; // singleton
+  class Main() {
+    public static EmployeesModule Employees { get; private set; } = null!; // singleton
  
-  void Init() {
-    var employeesMapState = new LockedState<EmployeesMapData>(new());
-    Employees = new(employeesMapState.ToIRef); 
+    void Init() {
+      var employeesMapState = new LockedState<EmployeesMapData>(new());
+      Employees = new(employeesMapState.ToIRef); 
+    }
   }
-}
 
-void SomeCode() => Main.EmployeesModule.AddEmployee(new("Dave", 30, new()));
-```
+  void SomeCode() => Main.Employees.AddEmployee(new("Dave", 30, new()));
+  ```
   
 
 ## Usage
