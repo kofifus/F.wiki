@@ -20,9 +20,7 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
 **F** attempts to provides support mechanism for the above allowing functional code in C#:
 <br/><br/>
 
-- A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State). Support for lenses and  
-  combining states:  
-
+- A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State):
   ```
   record EmployeeData(string Name, int Age);
   var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
@@ -34,7 +32,7 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
   }); 
   ```
 
-- Debug time verifier ensuring all [Data](https://github.com/kofifus/F/wiki/Data) is immutable with value semantics ([AssertF](https://github.com/kofifus/F/wiki/AssertF))  
+- Debug time verifier [AssertF](https://github.com/kofifus/F/wiki/AssertF) for enforcing ie immutability:
 
   ```
   record BadData(string Name, HashSet<int> Phones);
@@ -71,7 +69,7 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
   }
 
   class Main() {
-    public static EmployeesModule Employees { get; private set; } = null!; // singleton
+    public static EmployeesModule Employees { get; private set; } = null!; 
  
     void Init() {
       var employeesMapState = new LockedState<EmployeesMapData>(new());
