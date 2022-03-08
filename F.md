@@ -23,19 +23,19 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
 - A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State). Support for lenses and  
   combining states:
 ```
-record PersonData(string Name, int Age);
-var personState = new LockedState<PersonData>(new ("John", 35)); // a locking state
+record EmployeeData(string Name, int Age);
+var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
 
-var localPerson = personState.Val; // thread safe access
-personState.Ref((ref PersonData personData) => {
-  personData = personData with { Age=40 }; // thread safe mutation
+var johnData = johnState.Val; // thread safe access
+johnState.Ref((ref EmployeeData johnData) => {
+  johnData = johnData with { Age=40 }; // thread safe mutation
 }); 
 ```
 
 - Debug time verifier ensuring all [Data](https://github.com/kofifus/F/wiki/Data) is immutable with value semantics ([AssertF](https://github.com/kofifus/F/wiki/AssertF))
 ```
 record BadData(string Name, HashSet<int> Phones);
-void main() { AssertF(); } // throw exception BadData is not immutable
+void main() { AssertF(); } // throw exception BadData.Phones is not immutable
 ```
 - [Data](https://github.com/kofifus/F/wiki/Data) (immutable with value semantics) versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API and  
   support for type safety:
@@ -43,8 +43,8 @@ void main() { AssertF(); } // throw exception BadData is not immutable
   record PhonesData : SetBase<PhonesData, string>;
   record EmployeeData(string Name, int Age, PhonesData Phones);
 
-  var dave = new EmployeeData("Dave", 30, new());
-  var john = dave with { Name = "John" };
+  var daveData = new EmployeeData("Dave", 30, new("+65321457"));
+  var daveData = daveData with { Phones = daveData.Phones + "+78901234" };
 ```
 
 - Encapsulating **[Logic](https://github.com/kofifus/F/wiki/Logic)** in "modules":
