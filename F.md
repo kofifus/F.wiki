@@ -124,7 +124,6 @@ Notes:
 
 **Logic:**
 ```
-// Logic module, API for state update
 namespace ConsoleApp1.LogicNS {
   using ConsoleApp1.DataNS;
 
@@ -134,6 +133,8 @@ namespace ConsoleApp1.LogicNS {
 
     public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
       => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
+
+    public EmployeesMapData Val => EmployeesMapState.Val; // public access to employees map
 
     public void AddEmployee(EmployeeData employee) {
       EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
@@ -167,6 +168,7 @@ Notes:
   access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only)  
   access to `ConfigState`.<br>
 - Using a separate namespace (`LogicNS`) that has access to the Data namespace (`DataNS`).
+- It is common for a module to provide public read-only access (`Val`) to it's private state(s).  
 - `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an  
   employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
   this operation is threadsafe (a lock is acquired internally).
@@ -182,65 +184,71 @@ Notes:
 
 **Main:**
 ```
+namespace ConsoleApp1.LogicNS {
   using ConsoleApp1.DataNS;
 
   class Program {
     public static EmployeesModule Employees { get; private set; } = null!; // singleton
+    static JournalLockedState<ConfigData> ConfigState = null!;
 
-    static void Main() {
+    static void Init() {
       F.Data.AssertF(); // test for F compliance in debug mode
-
-      var a = new Lst<int>(1, 2, 3);
-      var b = new Lst<int>(1, 2, 3);
-      Log($"{a.Equals(b)}"); // true
-      Log($"{a == b}"); // true
 
       // create a locking (thread safe) journaling state holding configuration
       var defaultConfig = new ConfigData("+61", 100);
-      var configState = new JournalLockedState<ConfigData>(defaultConfig);
+      ConfigState = new(defaultConfig);
 
       // create a locking (thread safe) state for the employees repository
       var employeesMapState = new LockedState<EmployeesMapData>(new());
 
       // initilize a module for managing employeesMapState
-      Employees = new(employeesMapState.ToIRef, configState.ToIVal);
+      Employees = new(employeesMapState.ToIRef, ConfigState.ToIVal);
+    }
+
+    static void Main() {
+      Init();
+
+      // create some Data lists
+      var a = new Lst<int>(1, 2, 3);
+      var b = new Lst<int>(1, 2, 3);
+      Log($"{a.Equals(b)}"); // true
+      Log($"{a == b}"); // true
+
 
       // create two employees
       var dave = new EmployeeData("Dave", 30, new("+65321457"));
       var john = dave with { Name = "John" };
 
-      // add John to the repository (employeesMapState)
+      // add Dave and John to the repository (employeesMapState)
       Employees.AddEmployee(dave);
-      Employees.AddEmployee(dave);
-      Employees.AddEmployee(new("Dave", 30, new()));
+      Employees.AddEmployee(john);
 
       // get John from the repository
-      var repJohn = employeesMapState.Val["John"];
+      var repJohn = Employees.Val["John"];
       if (repJohn is null) return;
 
       Log($"{ReferenceEquals(john, repJohn)}"); // true
       Log($"{ReferenceEquals(john, Employees.GetEmployee("John"))}"); // true
       Log($"{john == repJohn}"); // true
 
-      // add phones to the John record in the repository
+      // add phone to the John record in the repository
       Employees.AddEmployeePhone("John", "4137123");
-      Employees.AddEmployeePhone("John", "4172385");
       var repJohnNew = Employees.GetEmployee("John");
       if (repJohnNew is null) return;
       Log($"{repJohn == repJohnNew}"); // false
 
       var repJohnPhones = Employees.GetEmployeePhones("John");
-      Log(string.Join(",", repJohnPhones)); // +614172385, +614137123
+      Log(string.Join(",", repJohnPhones)); // +65321457,+614137123
 
       // Create a lense to a field of the config state
-      var phonePrefixValLens = configState.Lens(c => c.PhoneCountryPrefix); // lens to PhoneCountryPrefix
+      var phonePrefixValLens = ConfigState.Lens(c => c.PhoneCountryPrefix); // lens to PhoneCountryPrefix
       Log(phonePrefixValLens.Val); // "+61"
 
       // update configuration MaxEmployees 
-      configState.Ref((ref ConfigData configData) => configData = configData with { MaxEmployees = 50 });
+      ConfigState.Ref((ref ConfigData configData) => configData = configData with { MaxEmployees = 50 }); 
 
       // show the configuration change journal
-      Log(configState.Journal.ToString('\n'));
+      Log(ConfigState.Journal.ToString('\n'));
       //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 100 }
       //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 50 }
     }
