@@ -113,7 +113,7 @@ namespace MyApp.DataNS {
 Notes:
 - Using a separate namespace (`DataNS`), while not strictly necessary ensures Data cannot access  
   any State or Logic.
-- `SetBase` is the base class for the F version of List, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
+- `SetBase` is the base class for the F version of ImmutableHashSet, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
 - Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having  
   to manually create a new record that composes a `Set`. 
 - As `PhonesData` is Data, `Employee` is Data as well and so can be ie stored in a `Set` or be itself  
