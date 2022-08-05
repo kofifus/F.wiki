@@ -8,7 +8,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 - Encapsulating a State and passing it around with a dedicated access/mutation API (e.g, locking for   
   thread safety) is challenging.  
 
-- Creating immutable Data with value semantics is challenging. Enforcing immutability is challenging.  
+- Creating immutable Data with value semantics is challenging and enforcing immutability across a solution is challenging.  
   Also Immutable containers are cumbersome to use and have reference semantics. 
 
 - Encapsulating pure Logic is challenging. Using static classes for logic is cumbersome and requires  
@@ -20,7 +20,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 **F** attempts to provides support mechanism for the above allowing functional code in C#:
 <br/><br/>
 
-- A clear mechanism for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State):
+- Clear mechanisms for creating, accessing, mutating and passing of [State](https://github.com/kofifus/F/wiki/State):
   ```
   record EmployeeData(string Name, int Age);
   var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
@@ -32,7 +32,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   }); 
   ```
 
-- Debug time verifier [AssertF](https://github.com/kofifus/F/wiki/AssertF) for enforcing ie immutability:
+- Facility for enforcing immutability using Debug time verifier [AssertF](https://github.com/kofifus/F/wiki/AssertF):
 
   ```
   record BadData(string Name, HashSet<int> Phones);
@@ -53,10 +53,10 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
-  record Employees {
+  record EmployeesLogic {
     readonly IStateRef<EmployeesMapData> EmployeesMapState;
 
-    public Employees(IStateRef<EmployeesMapData> employeesMapState)
+    public EmployeesLogic(IStateRef<EmployeesMapData> employeesMapState)
       => EmployeesMapState = employeesMapState;
 
     public void AddEmployee(EmployeeData employee) {
@@ -66,15 +66,15 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
     }
   }
 
-  class Main() {
-    public Employees Employees { get; private set; }; 
+  public Employees Employees { get; private set; }; 
  
-    public Main() {
-      var employeesMapState = new LockedState<EmployeesMapData>(new()); // create state
-      Employees = new(employeesMapState.ToIRef); // initialize Logic
-    }
+  public Main() {
+    var employeesMapState = new LockedState<EmployeesMapData>(new()); // create state
+    EmployeesLogic = new(employeesMapState.ToIRef); // initialize Logic with the state
+  }
 
-    void F() => Employees.AddEmployee(new("Dave", 30, new()));
+  void F() {
+    EmployeesLogic.AddEmployee(new("Dave", 30, new()));
   }
 
   ```
