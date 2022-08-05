@@ -3,16 +3,16 @@ C# support for functional programming
 ## Motivation
 
 C# was developed as an OOP language where data, state and logic are strongly coupled in instances   
-of mutable classes. This makes coding in a 'functional' paradigm challenging:
+of mutable classes. This makes coding in a 'functional' paradigm difficult:
 
-- Encapsulating a State and passing it around with dedicated access/mutation API (ie locking for   
+- Encapsulating a State and passing it around with a dedicated access/mutation API (e.g, locking for   
   thread safety) is challenging.  
 
-- Creating immutable Data with value semantics is challenging and it is hard to enforce immutability.  
+- Creating immutable Data with value semantics is challenging. Enforcing immutability is challenging.  
   Also Immutable containers are cumbersome to use and have reference semantics. 
 
 - Encapsulating pure Logic is challenging. Using static classes for logic is cumbersome and requires  
-  passing relevant states to each function 
+  passing relevant states to each function. 
 
 <br />
 
@@ -25,7 +25,7 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
   record EmployeeData(string Name, int Age);
   var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
 
-  var johnData = johnState.Val; // thread safe access
+  var johnData = johnState.Val(); // thread safe access
 
   johnState.Ref((ref EmployeeData johnData) => {
     johnData = johnData with { Age=40 }; // thread safe mutation
@@ -39,8 +39,7 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
   void main() { AssertF(); } // throw exception BadData.Phones is not immutable
   ```
 
-- [Data](https://github.com/kofifus/F/wiki/Data) (immutable with value semantics) versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API and  
-  support for type safety:  
+- [Data](https://github.com/kofifus/F/wiki/Data) (immutable with value semantics) versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API and support for type safety:  
 
   ```
   record EmployeeData(string Name, int Age, Set<string> Phones);
@@ -49,16 +48,15 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
   daveData = daveData with { Phones = daveData.Phones + "78901234" };
   ```
 
-- Encapsulating pure **[Logic](https://github.com/kofifus/F/wiki/Logic)** in "modules"
-  that have access to specific states:  
+- Encapsulating pure **[Logic](https://github.com/kofifus/F/wiki/Logic)** in classes that have access to specific states:  
 
   ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
-  record EmployeesModule {
+  record Employees {
     readonly IStateRef<EmployeesMapData> EmployeesMapState;
 
-    public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState)
+    public Employees(IStateRef<EmployeesMapData> employeesMapState)
       => EmployeesMapState = employeesMapState;
 
     public void AddEmployee(EmployeeData employee) {
@@ -69,15 +67,16 @@ of mutable classes. This makes coding in a 'functional' paradigm challenging:
   }
 
   class Main() {
-    public static EmployeesModule Employees { get; private set; } = null!; 
+    public Employees Employees { get; private set; }; 
  
-    void Init() {
-      var employeesMapState = new LockedState<EmployeesMapData>(new());
-      Employees = new(employeesMapState.ToIRef); 
+    public Main() {
+      var employeesMapState = new LockedState<EmployeesMapData>(new()); // create state
+      Employees = new(employeesMapState.ToIRef); // initialize Logic
     }
+
+    void F() => Employees.AddEmployee(new("Dave", 30, new()));
   }
 
-  void SomeCode() => Main.Employees.AddEmployee(new("Dave", 30, new()));
   ```
   
 
