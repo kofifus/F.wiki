@@ -79,7 +79,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   AssertF();  
   // throws exception: 
   //   Invalid type BadData:
-  //    Not Data: BadData.Phones not inheriting IEquatable<T>
+  //    Not Data: BadData.Phones cannot be a class
   //    Not Logic: BadData.Name.Chars cannot be a basic type
   ```
 
@@ -97,24 +97,20 @@ immutable) and have to be managed carefully using `[FIgnore]`.
 
 **Data:**
 ```
-namespace MyApp.DataNS {
-  record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
+record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
 
-  record PhonesData : SetBase<PhonesData, string> {
-    public PhonesData() : base() { }
-    public PhonesData(params string[] phones) : base(phones) { }
-  }
-
-  record EmployeeData(string Name, int Age, PhonesData Phones);
-
-  // employee repository data, map of name to EmployeeData
-  record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
+record PhonesData : SetBase<PhonesData, string> {
+  public PhonesData() : base() { }
+  public PhonesData(params string[] phones) : base(phones) { }
 }
+
+record EmployeeData(string Name, int Age, PhonesData Phones);
+
+// employee repository data, map of name to EmployeeData
+record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 ```
 
 Notes:
-- Using a separate namespace (`DataNS`), while not strictly necessary ensures Data cannot access  
-  any State or Logic.
 - `SetBase` is the base class for the F version of ImmutableHashSet, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
 - Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having  
   to manually create a new record that composes a `Set`. 
@@ -126,42 +122,38 @@ Notes:
 
 **Logic:**
 ```
-namespace ConsoleApp1.LogicNS {
-  using ConsoleApp1.DataNS;
+class EmployeesModule {
+  readonly IStateRef<EmployeesMapData> EmployeesMapState;
+  readonly IStateVal<ConfigData> ConfigState;
 
-  record EmployeesModule {
-    readonly IStateRef<EmployeesMapData> EmployeesMapState;
-    readonly IStateVal<ConfigData> ConfigState;
+  public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
+    => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
 
-    public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
-      => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
+  public EmployeesMapData Val => EmployeesMapState.Val(); // public access to employees map
 
-    public EmployeesMapData Val => EmployeesMapState.Val; // public access to employees map
+  public void AddEmployee(EmployeeData employee) {
+    EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+      if (storeEmployees.Count > ConfigState.Val().MaxEmployees) return; // Val returns the current value
+      storeEmployees += (employee.Name, employee); // add to map with + operator
+    });
+  }
 
-    public void AddEmployee(EmployeeData employee) {
-      EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-        if (storeEmployees.Count > ConfigState.Val.MaxEmployees) return; // Val returns the current value
-        storeEmployees += (employee.Name, employee); // add to map with + operator
-      });
-    }
+  public bool AddEmployeePhone(string name, string phone) {
+    return EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+      var employee = storeEmployees[name]; // returns null when not found
+      if (employee is null) return false;
+      var newPhone = ConfigState.Val().PhoneCountryPrefix + phone;
+      var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; // new mutated copy
+      storeEmployees += (name, mutatedEmployee);
+      return true; // result of Ref operation
+    });
+  }
 
-    public bool AddEmployeePhone(string name, string phone) {
-      return EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-        var employee = storeEmployees[name]; // returns null when not found
-        if (employee is null) return false;
-        var newPhone = ConfigState.Val.PhoneCountryPrefix + phone;
-        var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; // new mutated copy
-        storeEmployees += (name, mutatedEmployee);
-        return true; // result of Ref operation
-      });
-    }
+  public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val()[name];
 
-    public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val[name];
-
-    public PhonesData GetEmployeePhones(string name) {
-      var employee = GetEmployee(name);
-      return employee is object ? employee.Phones : new();
-    }
+  public PhonesData GetEmployeePhones(string name) {
+    var employee = GetEmployee(name);
+    return employee is object ? employee.Phones : new();
   }
 }
 ```
@@ -186,77 +178,74 @@ Notes:
 
 **Main:**
 ```
-namespace ConsoleApp1.LogicNS {
-  using ConsoleApp1.DataNS;
-
-  class Program {
-    public static EmployeesModule Employees { get; private set; } = null!; // singleton
-    static JournalLockedState<ConfigData> ConfigState = null!;
-
-    static void Init() {
-      F.Data.AssertF(); // test for F compliance in debug mode
-
-      // create a locking (thread safe) journaling state holding configuration
-      var defaultConfig = new ConfigData("+61", 100);
-      ConfigState = new(defaultConfig);
-
-      // create a locking (thread safe) state for the employees repository
-      var employeesMapState = new LockedState<EmployeesMapData>(new());
-
-      // initilize a module for managing employeesMapState
-      Employees = new(employeesMapState.ToIRef, ConfigState.ToIVal);
-    }
-
-    static void Main() {
-      Init();
-
-      // create some Data lists
-      var a = new Lst<int>(1, 2, 3);
-      var b = new Lst<int>(1, 2, 3);
-      Log($"{a.Equals(b)}"); // true
-      Log($"{a == b}"); // true
+class Program {
+  public static EmployeesModule Employees { get; private set; } = null!; // singleton
+  static JournalLockedState<ConfigData> ConfigState = null!;
 
 
-      // create two employees
-      var dave = new EmployeeData("Dave", 30, new("+65321457"));
-      var john = dave with { Name = "John" };
+  static void Init() {
+    F.Data.AssertF(); // test for F compliance in debug mode
 
-      // add Dave and John to the repository (employeesMapState)
-      Employees.AddEmployee(dave);
-      Employees.AddEmployee(john);
+    // create a locking (thread safe) journaling state holding configuration
+    var defaultConfig = new ConfigData("+61", 100);
+    ConfigState = new(defaultConfig);
 
-      // get John from the repository
-      var repJohn = Employees.Val["John"];
-      if (repJohn is null) return;
+    // create a locking (thread safe) state for the employees repository
+    var employeesMapState = new LockedState<EmployeesMapData>(new());
 
-      Log($"{ReferenceEquals(john, repJohn)}"); // true
-      Log($"{ReferenceEquals(john, Employees.GetEmployee("John"))}"); // true
-      Log($"{john == repJohn}"); // true
-
-      // add phone to the John record in the repository
-      Employees.AddEmployeePhone("John", "4137123");
-      var repJohnNew = Employees.GetEmployee("John");
-      if (repJohnNew is null) return;
-      Log($"{repJohn == repJohnNew}"); // false
-
-      var repJohnPhones = Employees.GetEmployeePhones("John");
-      Log(string.Join(",", repJohnPhones)); // +65321457,+614137123
-
-      // Create a lense to a field of the config state
-      var phonePrefixValLens = ConfigState.Lens(c => c.PhoneCountryPrefix); // lens to PhoneCountryPrefix
-      Log(phonePrefixValLens.Val); // "+61"
-
-      // update configuration MaxEmployees 
-      ConfigState.Ref((ref ConfigData configData) => configData = configData with { MaxEmployees = 50 }); 
-
-      // show the configuration change journal
-      Log(ConfigState.Journal.ToString('\n'));
-      //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 100 }
-      //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 50 }
-    }
-
-    static void Log(string s) { Console.WriteLine(s); }
+    // initilize a module for managing employeesMapState
+    Employees = new(employeesMapState.ToIRef, ConfigState.ToIVal);
   }
+
+  static void Main() {
+    Init();
+
+    // create some Data lists
+    var a = new Lst<int>(1, 2, 3);
+    var b = new Lst<int>(1, 2, 3);
+    Log($"{a.Equals(b)}"); // true
+    Log($"{a == b}"); // true
+
+
+    // create two employees
+    var dave = new EmployeeData("Dave", 30, new("+65321457"));
+    var john = dave with { Name = "John" };
+
+    // add Dave and John to the repository (employeesMapState)
+    Employees.AddEmployee(dave);
+    Employees.AddEmployee(john);
+
+    // get John from the repository
+    var repJohn = Employees.Val["John"];
+    if (repJohn is null) return;
+
+    Log($"{ReferenceEquals(john, repJohn)}"); // true
+    Log($"{ReferenceEquals(john, Employees.GetEmployee("John"))}"); // true
+    Log($"{john == repJohn}"); // true
+
+    // add phone to the John record in the repository
+    Employees.AddEmployeePhone("John", "4137123");
+    var repJohnNew = Employees.GetEmployee("John");
+    if (repJohnNew is null) return;
+    Log($"{repJohn == repJohnNew}"); // false
+
+    var repJohnPhones = Employees.GetEmployeePhones("John");
+    Log(string.Join(",", repJohnPhones)); // +65321457,+614137123
+
+    // Create a lense to a field of the config state
+    var phonePrefixValLens = ConfigState.Lens(c => c.PhoneCountryPrefix); // lens to PhoneCountryPrefix
+    Log(phonePrefixValLens.Val()); // "+61"
+
+    // update configuration MaxEmployees 
+    ConfigState.Ref((ref ConfigData configData) => configData = configData with { MaxEmployees = 50 }); 
+
+    // show the configuration change journal
+    Log(ConfigState.Journal.ToString('\n'));
+    //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 100 }
+    //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 50 }
+  }
+
+  static void Log(string s) { Console.WriteLine(s); }
 }
 ```
 
