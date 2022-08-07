@@ -19,30 +19,29 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 
 **F** Introduces a clear separation between State, Data and Logic along with support mechanisms for the above allowing functional code in C#:<br/>
 
-- [State](https://github.com/kofifus/F/wiki/State) represented by instances of classes deriving form `IStateVal` or `IStateRef` providing explicit clear API  for creating, accessing and mutating the state:
+- [State](https://github.com/kofifus/F/wiki/State) an instance of a class implementing `IStateVal` or `IStateRef` to provide explicit clear API  for creating, accessing and mutating the state:
   ```
   record EmployeeData(string Name, int Age);
-  var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
+  var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a thread safe state
 
-  var johnData = johnState.Val(); // thread safe access
+  EmployeeData johnData = johnState.Val(); // thread safe access
 
   johnState.Ref((ref EmployeeData johnData) => {
     johnData = johnData with { Age=40 }; // thread safe mutation
   }); 
   ```
 
-- [Data](https://github.com/kofifus/F/wiki/Data) usually represented by C# `record`s or any type that is immutable and has value semantics.
+- [Data](https://github.com/kofifus/F/wiki/Data) a C# `record` or any type that is immutable and has value semantics.
 
-  F provides Data versions of .NET [Collections](https://github.com/kofifus/F/wiki/Collections) with enhanced API:  
+  F provides Data versions of .NET collections with enhanced API ([Collections](https://github.com/kofifus/F/wiki/Collections)):  
   ```
   record EmployeeData(string Name, int Age, Set<string> Phones);
 
-  var daveData = new EmployeeData("Dave", 30, new("65321457"));
-  daveData = daveData with { Phones = daveData.Phones + "78901234" };
+  EmployeeData daveData = new EmployeeData("Dave", 30, new("65321457"));
+  EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" };
   ```
 
- - **[Logic](https://github.com/kofifus/F/wiki/Logic)** represented by class`es that are initializes with access to specific states, this saves passing the state to each API call and provides precise access control:  
-
+ - [Logic](https://github.com/kofifus/F/wiki/Logic) a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
   ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
@@ -69,10 +68,9 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   void F() {
     EmployeesLogic.AddEmployee(new("Dave", 30, new()));
   }
-
   ```
-  
-  - [AssertF](https://github.com/kofifus/F/wiki/AssertF) is a Debug time verifier that checks all types in the solution adhere to the State/Data/Logic separation:
+
+  - [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
 
   ```
   record BadData(string Name, HashSet<int> Phones);
