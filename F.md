@@ -41,7 +41,8 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" };
   ```
 
- - [Logic](https://github.com/kofifus/F/wiki/Logic) a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
+- [Logic](https://github.com/kofifus/F/wiki/Logic) a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
+
   ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
@@ -70,7 +71,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   }
   ```
 
-  - [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
+- [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
 
   ```
   record BadData(string Name, HashSet<int> Phones);
@@ -80,7 +81,6 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   //   Invalid type BadData:
   //    Not Data: BadData.Phones not inheriting IEquatable<T>
   //    Not Logic: BadData.Name.Chars cannot be a basic type
-
   ```
 
 ## Usage
