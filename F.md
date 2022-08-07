@@ -19,7 +19,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 
 **F** Introduces a clear separation between State, Data and Logic along with support mechanisms for the above allowing functional code in C#:<br/>
 
-- [State](https://github.com/kofifus/F/wiki/State represented by instances of classes deriving form `IStateVal` or `IStateRef` providing explicit clear API  for creating, accessing and mutating the state:
+- [State](https://github.com/kofifus/F/wiki/State) represented by instances of classes deriving form `IStateVal` or `IStateRef` providing explicit clear API  for creating, accessing and mutating the state:
   ```
   record EmployeeData(string Name, int Age);
   var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a locking state
