@@ -1,6 +1,9 @@
 **AssertF** is the single member of the `Data` static class.
 
-`Data.AssertF(Func<Type, bool>? IgnoreFunc=null, Func<Type, bool>? ApproveFunc=null)` - Can optionally be called when the program starts. In Debug mode only it will go over all types in the assembly and throw exceptions if they break `F` rules.
+`Data.AssertF(Func<Type, bool>? IgnoreFunc=null, Func<Type, bool>? ApproveFunc=null)`
+<br/>
+Iterate over all types in the assembly and throw exceptions if they break `F` rules.
+AssertF will run in Debug mode only. Also while highly recommended, invoking AssertF is optional.
 
 Inevitably some framework classes have to be used which break `F` rules (mutable classes ie razor pages), in these cases mark those classes with the `[FIgnore]` for `AssertF` to skip them when testing.
  
@@ -19,4 +22,4 @@ Func<Type, bool> razorCompilerGenerated = type => razorCompiledTypes.Contains(ty
 F.Data.AssertF(razorCompilerGenerated);
 ```
 
-`ApproveFunc` if given will force `AssertF` to ignore all types for which it returns `true` as if they were Data (and so are accepted of the types for Fields etc)
+`ApproveFunc` if given will force `AssertF` to treat all types for which it returns `true` as if they were Data (and so are accepted of the types for Fields etc). Use with caution.
