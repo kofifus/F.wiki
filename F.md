@@ -19,57 +19,102 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 
 Newer language features (records, refs, lambdas etc) allow better functional programming in C#. **F** Introduces a clear separation between State, Data and Logic along with support mechanisms for the above:<br/>
 
-- [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IStateVal` or `IStateRef` to provide explicit clear API  for creating, accessing and mutating the state:
-  ```
-  record EmployeeData(string Name, int Age);
-  var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a thread safe state
-
-  EmployeeData johnData = johnState.Val(); // thread safe access
-
-  johnState.Ref((ref EmployeeData johnData) => {
-    johnData = johnData with { Age=40 }; // thread safe mutation
-  }); 
-  ```
-
 - [Data](https://github.com/kofifus/F/wiki/Data) - a C# `record` (or any type that is immutable and has value semantics)
 
   F provides Data versions of .NET collections with enhanced API ([Collections](https://github.com/kofifus/F/wiki/Collections)):  
   ```
-  record EmployeeData(string Name, int Age, Set<string> Phones);
+  record PhonesData : SetBase<PhonesData, string> {
+    public PhonesData() : base() { }
+    public PhonesData(params string[] phones) : base(phones) { }
+  }
 
-  EmployeeData daveData = new EmployeeData("Dave", 30, new("65321457"));
-  EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" };
-  ```
+  record EmployeeData(string Name, int Age, PhonesData Phones);
 
-- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
-
-  ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
-  record EmployeesLogic {
-    readonly IStateRef<EmployeesMapData> EmployeesMapState;
-
-    public EmployeesLogic(IStateRef<EmployeesMapData> employeesMapState)
-      => EmployeesMapState = employeesMapState;
-
-    public void AddEmployee(EmployeeData employee) {
-      EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-        storeEmployees += (employee.Name, employee); 
-      });
-    }
-  }
-
-  public Employees Employees { get; private set; }; 
- 
-  public Main() {
-    var employeesMapState = new LockedState<EmployeesMapData>(new()); // create state
-    EmployeesLogic = new(employeesMapState.ToIRef); // initialize Logic with mutation access to the state
-  }
-
-  void F() {
-    EmployeesLogic.AddEmployee(new("Dave", 30, new()));
-  }
+  EmployeeData daveData = new EmployeeData("Dave", 30, new("65321457"));
+  EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; // add to Set with + operator
   ```
+  Notes:
+  - `SetBase` is the base class for the F version of ImmutableHashSet - `Set`, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
+  - Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having to manually create a new record that composes a `Set`. 
+  - As `PhonesData` is Data (immutable with value semantics), `EmployeeData` is Data as well and so can be ie stored in a `Set` or be itself a key in a `Map`.
+  - `EmployeesMapData` is Data dictionary mapping name to `EmployeeData`
+<br/>
+
+- [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IStateVal` or `IStateRef` to provide explicit clear API  for creating, accessing and mutating the state:
+  ```
+  var johnState = new LockedState<EmployeeData>(new ("John", 35, new()); 
+  
+  IStateVal<EmployeeData> JohnStateVal = johnState.ToIVal;
+  IStateRef<EmployeeData> JohnStateRef = johnState.ToIRef;
+
+  EmployeeData johnData = JohnStateVal.Val(); // thread safe
+
+  JohnStateRef.Ref((ref EmployeeData johnData) => {
+    johnData = johnData with { Age=40 }; // thread safe
+  }); 
+  ```
+Notes:
+- using a `LockedState` makes access and mutation of `johnState` thread safe
+- `JohnStateVal` is a thread safe read-only access to the State that can be passed around  
+- `JohnStateRef` is a thread safe read/write access to the State that can be passed around  
+<br/>
+
+- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
+```
+record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
+
+class EmployeesModule {
+  readonly IStateRef<EmployeesMapData> EmployeesMapState;
+  readonly IStateVal<ConfigData> ConfigState;
+
+  public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
+    => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
+
+  public EmployeesMapData Val() => EmployeesMapState.Val(); // public access to employees map
+
+  public void AddEmployee(EmployeeData employee) {
+    EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+      if (storeEmployees.Count > ConfigState.Val().MaxEmployees) return; 
+      storeEmployees += (employee.Name, employee); 
+    });
+  }
+
+  public bool AddEmployeePhone(string name, string phone) {
+    return EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
+      var employee = storeEmployees[name]; // returns null when not found
+      if (employee is null) return false;
+      var newPhone = ConfigState.Val().PhoneCountryPrefix + phone;
+      var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; 
+      storeEmployees += (name, mutatedEmployee);
+      return true; // result of Ref operation
+    });
+  }
+
+  public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val()[name];
+
+  public PhonesData GetEmployeePhones(string name) {
+    var employee = GetEmployee(name);
+    return employee is object ? employee.Phones : new();
+  }
+}
+```
+Notes:
+- `EmployeeModule` is a Logic class - it's only (private) fields are the `States` that its methods can  
+  access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only)  
+  access to `ConfigState`.<br>
+- It is common for a module to provide public read-only access (`Val`) to it's private state(s).  
+- `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an  
+  employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
+  this operation is threadsafe (a lock is acquired internally).
+- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator  
+  overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable  
+  and convenient for immutable types.
+- `AddEmployeePhone` uses `ConfigState.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`.  
+  It then uses a `Ref` to mutate `EmployeesMapState`.
+- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No  
+  lock is taken in 
 
 - [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
 
@@ -95,85 +140,6 @@ immutable) and have to be managed carefully using `[FIgnore]`.
 <br><br>
 ## Example
 
-**Data:**
-```
-record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
-
-record PhonesData : SetBase<PhonesData, string> {
-  public PhonesData() : base() { }
-  public PhonesData(params string[] phones) : base(phones) { }
-}
-
-record EmployeeData(string Name, int Age, PhonesData Phones);
-
-// employee repository data, map of name to EmployeeData
-record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
-```
-
-Notes:
-- `SetBase` is the base class for the F version of ImmutableHashSet, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
-- Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having  
-  to manually create a new record that composes a `Set`. 
-- As `PhonesData` is Data, `Employee` is Data as well and so can be ie stored in a `Set` or be itself  
-  a key in an `Map`.<br>
-- EmployeesMapData inherits MapBase and therefore is a separate type, immutable, and has value  
-  semantics. 
-<br>
-
-**Logic:**
-```
-class EmployeesModule {
-  readonly IStateRef<EmployeesMapData> EmployeesMapState;
-  readonly IStateVal<ConfigData> ConfigState;
-
-  public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
-    => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
-
-  public EmployeesMapData Val => EmployeesMapState.Val(); // public access to employees map
-
-  public void AddEmployee(EmployeeData employee) {
-    EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-      if (storeEmployees.Count > ConfigState.Val().MaxEmployees) return; // Val returns the current value
-      storeEmployees += (employee.Name, employee); // add to map with + operator
-    });
-  }
-
-  public bool AddEmployeePhone(string name, string phone) {
-    return EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-      var employee = storeEmployees[name]; // returns null when not found
-      if (employee is null) return false;
-      var newPhone = ConfigState.Val().PhoneCountryPrefix + phone;
-      var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; // new mutated copy
-      storeEmployees += (name, mutatedEmployee);
-      return true; // result of Ref operation
-    });
-  }
-
-  public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val()[name];
-
-  public PhonesData GetEmployeePhones(string name) {
-    var employee = GetEmployee(name);
-    return employee is object ? employee.Phones : new();
-  }
-}
-```
-Notes:
-- `EmployeeModule` is a Logic Module - it's only (private) fields are the `States` that its methods can  
-  access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only)  
-  access to `ConfigState`.<br>
-- Using a separate namespace (`LogicNS`) that has access to the Data namespace (`DataNS`).
-- It is common for a module to provide public read-only access (`Val`) to it's private state(s).  
-- `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an  
-  employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
-  this operation is threadsafe (a lock is acquired internally).
-- Note the use of `+=` to add a (key, value) to the Map (dictionary). `F` collections prefer operator  
-  overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable  
-  and convenient for immutable types.
-- `AddEmployeePhone` uses `ConfigState.Val` to get the current (possibly stale) value of `PhoneCountryPrefix`.  
-  It then uses a `Ref` to mutate `EmployeesMapState`.
-- `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`. No  
-  lock is taken in this case so the result may be stale which is fine in this case. However the call is  
-  still threadsafe as the returned value (being `Data`) is immutable. 
 <br>
 
 **Main:**
