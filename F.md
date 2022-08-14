@@ -112,6 +112,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   - `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
   - `AddEmployeePhone` uses `ConfigState.Val` to get the current value of `PhoneCountryPrefix` and then uses a `Ref` to mutate `EmployeesMapState`.
   - `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`.
+<br/>
 
 - [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
 
@@ -144,7 +145,6 @@ immutable) and have to be managed carefully using `[FIgnore]`.
 class Program {
   public static EmployeesModule Employees { get; private set; } = null!; // singleton
   static JournalLockedState<ConfigData> ConfigState = null!;
-
 
   static void Init() {
     F.Data.AssertF(); // test for F compliance in debug mode
