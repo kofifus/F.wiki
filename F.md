@@ -108,7 +108,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   ```
   Notes:
   - `EmployeeModule` is a Logic class - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `ConfigState`.<br>
-  - It is common for a module to provide public read-only access (`Val`) to it's private state(s). 
+  - `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method. 
   - `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
   - `AddEmployeePhone` uses `ConfigState.Val` to get the current value of `PhoneCountryPrefix` and then uses a `Ref` to mutate `EmployeesMapState`.
   - `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`.
