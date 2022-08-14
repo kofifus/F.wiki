@@ -23,6 +23,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
   F provides Data versions of .NET collections with enhanced API ([Collections](https://github.com/kofifus/F/wiki/Collections)):  
   ```
+  record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
+
   record PhonesData : SetBase<PhonesData, string> {
     public PhonesData() : base() { }
     public PhonesData(params string[] phones) : base(phones) { }
@@ -69,8 +71,6 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
 - [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
   ```
-  record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
-
   class EmployeesModule {
     readonly IStateRef<EmployeesMapData> EmployeesMapState;
     readonly IStateVal<ConfigData> ConfigState;
