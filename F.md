@@ -17,9 +17,9 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 <br />
 
 
-**F** Introduces a clear separation between State, Data and Logic along with support mechanisms for the above allowing functional code in C#:<br/>
+Newer language features (records, refs, lambdas etc) allow better functional programming in C#. **F** Introduces a clear separation between State, Data and Logic along with support mechanisms for the above:<br/>
 
-- [State](https://github.com/kofifus/F/wiki/State) an instance of a class implementing `IStateVal` or `IStateRef` to provide explicit clear API  for creating, accessing and mutating the state:
+- [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IStateVal` or `IStateRef` to provide explicit clear API  for creating, accessing and mutating the state:
   ```
   record EmployeeData(string Name, int Age);
   var johnState = new LockedState<EmployeeData>(new ("John", 35)); // a thread safe state
@@ -31,7 +31,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   }); 
   ```
 
-- [Data](https://github.com/kofifus/F/wiki/Data) a C# `record` or any type that is immutable and has value semantics.
+- [Data](https://github.com/kofifus/F/wiki/Data) - a C# `record` (or any type that is immutable and has value semantics)
 
   F provides Data versions of .NET collections with enhanced API ([Collections](https://github.com/kofifus/F/wiki/Collections)):  
   ```
@@ -41,7 +41,7 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
   EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" };
   ```
 
-- [Logic](https://github.com/kofifus/F/wiki/Logic) a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
+- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
 
   ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
