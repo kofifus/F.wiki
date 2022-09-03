@@ -8,8 +8,8 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 - Encapsulating a State and passing it around with a dedicated access/mutation API (e.g, locking for   
   thread safety) is challenging.  
 
-- Creating immutable Data with value semantics is challenging and enforcing immutability across a solution is challenging.  
-  Also Immutable containers are cumbersome to use and have reference semantics. 
+- Creating immutable Data with value semantics is challenging and enforcing immutability across a 
+  solution is challenging. Also Immutable containers are cumbersome to use and have reference semantics. 
 
 - Encapsulating pure Logic is challenging. Using static classes for logic is cumbersome and requires  
   passing relevant states to each function. 
@@ -17,7 +17,8 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 <br />
 
 
-Newer language features (records, refs, lambdas etc) allow better functional programming in C#. **F** Introduces a clear separation between State, Data and Logic along with support mechanisms for the above:<br/>
+Newer language features (records, refs, lambdas etc) allow better functional programming in C#. 
+**F** Introduces a clear separation between State, Data and Logic along with support mechanisms:<br/>
 
 - [Data](https://github.com/kofifus/F/wiki/Data) - a C# `record` (or any type that is immutable and has value semantics)
 
@@ -35,19 +36,21 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
   EmployeeData daveData = new EmployeeData("Dave", 30, new("65321457"));
-  EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; // add to Set with + operator
+  EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
 
   var repository = new EmployeesMapData(("dave", daveData));
   repository += ("dave", newDaveData); 
   ```
   Notes:
   - `SetBase` is the base class for the F version of ImmutableHashSet - `Set`, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
-  - Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having to manually create a new record that composes a `Set`. 
-  - As `PhonesData` is Data (immutable with value semantics), `EmployeeData` is Data as well and so can be ie stored in a `Set` or be itself a key in a `Map`.
-  - `EmployeesMapData` is Data dictionary mapping name to `EmployeeData`
-  - Note the use of `+=` to add a (key, value) to repository . `F` collections prefer operator  
-  overloading for adding/removing  (in the same way that basic `string` does) as they are more suitable  
-  and convenient for immutable types. For Map '+' will overwrite existing vaules
+  - Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having to 
+    manually create a new record that composes a `Set`. 
+  - As `PhonesData` is Data (immutable with value semantics), `EmployeeData` is Data as well and so can be 
+    ie stored in a `Set` or be itself a key in a `Map`.
+  - `EmployeesMapData` is Data dictionary mapping name to `EmployeeData`.
+  - Note the use of `+=` to add a (key, value) to repository . `F` collections prefer operator overloading 
+    for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient 
+    for immutable types. For Map '+' will overwrite existing values.
 <br/>
 
 - [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IStateVal` or `IStateRef` to provide explicit clear API  for creating, accessing and mutating the state:
@@ -64,9 +67,9 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   }); 
   ```
   Notes:
-  - using a `LockedState` makes access and mutation of `johnState` thread safe
-  - `JohnStateVal` is a thread safe read-only access to the State that can be passed around  
-  - `JohnStateRef` is a thread safe read/write access to the State that can be passed around  
+  - using a `LockedState` makes access and mutation of `johnState` thread safe.
+  - `JohnStateVal` is a thread safe read-only access to the State that can be passed around.  
+  - `JohnStateRef` is a thread safe read/write access to the State that can be passed around.  
 <br/>
 
 - [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
@@ -107,7 +110,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   }
   ```
   Notes:
-  - `EmployeeModule` is a Logic class - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `ConfigState`.<br>
+  - `EmployeeModule` is a Logic class - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `ConfigState`.
   - `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method. 
   - `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
   - `AddEmployeePhone` uses `ConfigState.Val` to get the current value of `PhoneCountryPrefix` and then uses a `Ref` to mutate `EmployeesMapState`.
