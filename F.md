@@ -59,10 +59,9 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   var johnState = new LockedState<EmployeeData>(new ("John", 35, new()); 
   
   IStateVal<EmployeeData> JohnStateVal = johnState.ToIVal;
+  EmployeeData johnData = JohnStateVal.Val(); 
+
   IStateRef<EmployeeData> JohnStateRef = johnState.ToIRef;
-
-  EmployeeData johnData = JohnStateVal.Val(); // thread safe
-
   JohnStateRef.Ref((ref EmployeeData johnData) => {
     johnData = johnData with { Age=40 }; // thread safe
   }); 
