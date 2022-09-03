@@ -63,7 +63,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
   IStateRef<EmployeeData> JohnStateRef = johnState.ToIRef;
   JohnStateRef.Ref((ref EmployeeData johnData) => {
-    johnData = johnData with { Age=40 }; // thread safe
+    johnData = johnData with { Age=40 };
   }); 
   ```
   Notes:
@@ -72,7 +72,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   - `JohnStateRef` is a thread safe read/write access to the State that can be passed around.  
 <br/>
 
-- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call and provides precise access control:
+- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to   
+  specific states, this saves passing the state to each API call and provides precise access control:
   ```
   class EmployeesModule {
     readonly IStateRef<EmployeesMapData> EmployeesMapState;
@@ -81,7 +82,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
     public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
       => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
 
-    public EmployeesMapData Val() => EmployeesMapState.Val(); // public access to employees map
+    public EmployeesMapData Val() => EmployeesMapState.Val();
 
     public void AddEmployee(EmployeeData employee) {
       EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
@@ -92,12 +93,12 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
     public bool AddEmployeePhone(string name, string phone) {
       return EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-        var employee = storeEmployees[name]; // returns null when not found
+        var employee = storeEmployees[name];
         if (employee is null) return false;
         var newPhone = ConfigState.Val().PhoneCountryPrefix + phone;
         var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; 
         storeEmployees += (name, mutatedEmployee);
-        return true; // result of Ref operation
+        return true;
       });
     }
 
@@ -110,11 +111,18 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   }
   ```
   Notes:
-  - `EmployeeModule` is a Logic class - it's only (private) fields are the `States` that its methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState` and a Val (read only) access to `ConfigState`.
-  - `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method. 
-  - `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set an employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState` this operation is threadsafe (a lock is acquired internally).
-  - `AddEmployeePhone` uses `ConfigState.Val` to get the current value of `PhoneCountryPrefix` and then uses a `Ref` to mutate `EmployeesMapState`.
+  - `EmployeeModule` is a Logic class - it's only (private) fields are the `States` that its  
+    methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState`  
+    and a Val (read only) access to `ConfigState`.
+  - `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method,  
+    this is a common (but optional) design decision. 
+  - `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set  
+    an employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a  
+    `LockedState` this operation is threadsafe (a lock is acquired internally). 
+  - `AddEmployeePhone` uses `ConfigState.Val` to get the current value of `PhoneCountryPrefix` and  
+    then uses a `Ref` to mutate `EmployeesMapState`. `Ref` here also returns a value to the surrounding scope.
   - `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`.
+  - `EmployeesMapData` `Map` index operator returns null when the item is not found 
 <br/>
 
 - [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
