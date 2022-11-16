@@ -89,19 +89,19 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
     public EmployeesMapData Val() => EmployeesMapState.Val();
 
     public void AddEmployee(EmployeeData employee) {
-      EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-        if (storeEmployees.Count > ConfigState.Val().MaxEmployees) return; 
-        storeEmployees += (employee.Name, employee); 
+      EmployeesMapState.Ref((ref EmployeesMapData employeesMap) => {
+        if (employeesMap.Count > ConfigState.Val().MaxEmployees) return; 
+        employeesMap+= (employee.Name, employee); 
       });
     }
 
     public bool AddEmployeePhone(string name, string phone) {
-      return EmployeesMapState.Ref((ref EmployeesMapData storeEmployees) => {
-        var employee = storeEmployees[name];
+      return EmployeesMapState.Ref((ref EmployeesMapData employeesMap) => {
+        var employee = employeesMap[name];
         if (employee is null) return false;
         var newPhone = ConfigState.Val().PhoneCountryPrefix + phone;
         var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; 
-        storeEmployees += (name, mutatedEmployee);
+        employeesMap+= (name, mutatedEmployee);
         return true;
       });
     }
