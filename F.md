@@ -35,8 +35,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
-  EmployeeData daveData = new EmployeeData("Dave", 30, new("65321457"));
-  EmployeeData newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
+  var daveData = new EmployeeData("Dave", 30, new("65321457"));
+  var newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
 
   var repository = new EmployeesMapData(("dave", daveData));
   repository += ("dave", newDaveData); 
@@ -54,6 +54,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 <br/>
 
 - [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IStateVal` or `IStateRef`  
+
   to provide explicit clear API  for creating, accessing and mutating the state:
   ```
   var johnState = new LockedState<EmployeeData>(new ("John", 35, new()); 
@@ -73,7 +74,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 <br/>
 
 - [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to   
-  specific states, this saves passing the state to each API call and provides precise access control:
+  specific states, this saves passing the state to each API call and provides precise access control: 
+
   ```
   class EmployeesModule {
     readonly IStateRef<EmployeesMapData> EmployeesMapState;
