@@ -57,7 +57,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
   to provide explicit clear API  for creating, accessing and mutating the state:
   ```
-  var johnState = new LockedState<EmployeeData>(new ("John", 35, new()); 
+  var johnState = new LockedState<EmployeeData>(new("John", 35, new()); 
   
   IStateVal<EmployeeData> JohnStateVal = johnState.ToIVal;
   EmployeeData johnData = JohnStateVal.Val(); 
@@ -70,11 +70,13 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   Notes:
   - using a `LockedState` makes access and mutation of `johnState` thread safe.
   - `JohnStateVal` is a thread safe read-only access to the State that can be passed around.  
-  - `JohnStateRef` is a thread safe read/write access to the State that can be passed around.  
+  - `.Val()` temporarily locks the state and returns it's current (immutable) value.
+  - `JohnStateRef` is a thread safe read/write access to the State that can be passed around.
+  - `.Ref()` locks the state to allow mutation.   
 <br/>
 
-- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to   
-  specific states, this saves passing the state to each API call and provides precise access control: 
+- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call  
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;and provides precise access control: 
 
   ```
   class EmployeesModule {
