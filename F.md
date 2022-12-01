@@ -20,9 +20,9 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 Newer language features (records, refs, lambdas etc) allow better functional programming in C#.   
 **F** Introduces a clear separation between State, Data and Logic along with support mechanisms:<br/>
 
-- [Data](https://github.com/kofifus/F/wiki/Data) - a C# `record` (or any type that is immutable and has value semantics)
+- [Data](https://github.com/kofifus/F/wiki/Data) - a C# `record` (immutable and has value semantics)
 
-  F provides Data versions of .NET collections with enhanced API ([Collections](https://github.com/kofifus/F/wiki/Collections)):  
+  F also provides Data versions of .NET collections with enhanced API ([Collections](https://github.com/kofifus/F/wiki/Collections)):  
   ```
   record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
 
@@ -75,7 +75,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   - `.Ref()` locks the state to allow mutation.   
 <br/>
 
-- [Logic](https://github.com/kofifus/F/wiki/Logic) - a class that is initialized with access to specific states, this saves passing the state to each API call  
+- [Logic](https://github.com/kofifus/F/wiki/Logic) - a C# `class` that is initialized with access to specific states, this saves passing the state to each API call  
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;and provides precise access control: 
 
   ```
