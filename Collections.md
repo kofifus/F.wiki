@@ -19,7 +19,6 @@ Wrapper around ImmutableList
 <br>
 `Lst()` -> creates and empty Lst  
 `Lst(params T?[] items)` -> creates a Lst from a list of values (ie `new Lst<int>(1, 2, 3)`)  
-`Lst(Lst<T> v)` -> creates a Lst from other collections  
   
 `bool Equals(Lst<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -56,8 +55,7 @@ The rest of the methods are identical to the ones in the underlying `ImmutableLi
 Wrapper around ImmutableHashSet  
 <br>
 `Set()` -> creates and empty Set  
-`Set(params T[] items)` -> creates a Set from a list of values (ie `new Set<int>(1, 2, 3)`)  
-`Set(params IEnumerable<T>?[] items)` -> creates a Set from other collections  
+`Set(params T?[] items)` -> creates a Set from a list of values (ie `new Set<int>(1, 2, 3)`)  
   
 `bool Equals(Set<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -65,13 +63,12 @@ Wrapper around ImmutableHashSet
 `string ToString()` -> comma separated dump of values  
 
 `static Set<T> operator +(Set<T> o, T v)` -> add item (ie `set+v` or `set+=v`)  
-`static Set<T> operator +(Set<T> o, IEnumerable<T> items)` -> add items (ie, `set += set2`)  
+`static Set<T> operator +(Set<T> o, Set<T> items)` -> add items (ie, `set += set2`)  
 `static Set<T> operator -(Set<T> o, T v)` -> remove item (ie `set-v` or `set-=v`)  
-`static Set<T> operator -(Set<T> o, IEnumerable<T> items)` -> remove items (ie, `set -= set2`)  
+`static Set<T> operator -(Set<T> o, Set<T> items)` -> remove items (ie, `set -= set2`)  
 `static Set<T> operator -(Set<T> o, Predicate<T> match)` -> remove matching (ie, `set -= (v => v.Name="John")`)  
 <br>
-The rest of the methods are identical to the ones in the underlying `ImmutableHashSet`:  
-`Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, `ToBuilder`, `Union`
+The rest of the methods are identical to the ones in the underlying `ImmutableHashSet`.
 
 ## OrderedSet&lt;T&gt;
 Wrapper around SortedImmutableHashSet  
@@ -83,9 +80,7 @@ Wrapper around ImmutableDictionary
 <br>
 `Map()` -> creates an empty Map
 `Map(TKey key, TValue val)` -> create a map with a single key/value 
-`Map(params (TKey key, TValue val)[]? items)` -> creates a Map from a list of values (ie `new Map<int, DateTime>((5, DateTime.Now), (8, DateTime.UtcNow))`)  
-`Map(params IEnumerable<(TKey key, TValue val)>?[] items)` -> creates a Map from other collections  
-`Map(params IEnumerable<KeyValuePair<TKey, TValue>>?[] items)` -> creates a Map from other collections  
+`Map(params (TKey k, TValue v)?[] items)` -> creates a Map from a list of values (ie `new Map<int, DateTime>((5, DateTime.Now), (8, DateTime.UtcNow))`)  
   
 `bool Equals(Lst<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -102,7 +97,7 @@ Wrapper around ImmutableDictionary
 &nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `TValue` is a non-nullable reference type)
 <br>
 
-The rest of the methods are identical to the ones in the underlying `ImmutableDictionary`:  
+The rest of the methods are identical to the ones in the underlying `ImmutableDictionary`.
 
 ## OrderedMap&lt;TKey,TValue&gt;
 Wrapper around SortedImmutableDictionary  
@@ -113,8 +108,7 @@ Similar to `Map` except that it is sorted and have the `WithComparers` method of
 Wrapper around ImmutableQueue  
 <br>
 `Que()` -> creates and empty Que  
-`Que(params T[] items)` -> creates a Que from a list of values (ie `new Que<int>(1, 2, 3)`)  
-`Que(params IEnumerable<T>?[] items)` -> creates a Que from other collections  
+`Que(params T?[] items)` -> creates a Que from a list of values (ie `new Que<int>(1, 2, 3)`)  
   
 `bool Equals(Que<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -129,15 +123,13 @@ Wrapper around ImmutableQueue
 `bool TryPeek([MaybeNullWhen(false)] out T value)` -> peek  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
 <br>
-The following methods are identical to the ones in the underlying `ImmutableQueue`:  
-`Count`, `Dequeue`, `Enqueue`, `GetEnumerator`, `IsEmpty`
+The following methods are identical to the ones in the underlying `ImmutableQueue`.
 
 ## Arr&lt;T&gt;
 Wrapper around ImmutableArray  
 <br>
 `Arr()` -> creates and empty Arr
-`Arr(IEnumerable<T> t)` -> creates a Arr from another collection  
-`Arr(params T[] p)` -> creates a Arr from a list of values (ie `new Arr<int>(1, 2, 3)`)  
+`Arr(params T?[] v)` -> creates a Arr from another collection  
   
 `bool Equals(Lst<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -156,4 +148,4 @@ Wrapper around ImmutableArray
 `bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=lst.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)    
 <br>
-The rest of the methods are identical to the ones in the underlying `ImmutableArray`:  
+The rest of the methods are identical to the ones in the underlying `ImmutableArray`.
