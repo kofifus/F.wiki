@@ -1,11 +1,11 @@
 **Data** - Immutable data types with value semantics.
 <br/><br/>
 
-A Data type is an immutable class with value semantics having the following properties:
+Data is an immutable type with value semantics having the following properties:
 
 * Implemented as a C# `record` 
 * All fields and properties are read only (unless they are non public and marked by `[FIgnore]`)
-* All fields and properties always hold the same value for the lifetime of the object (unless they are non public and marked by `[FIgnore]`)
+* All fields and properties always hold the same value for the lifetime of the object (unless marked by `[FIgnore]`)
 * All method arguments are themselves Data (unless marked by `[FIgnore]`)
 
 If the record overrides Equals, GetHashCode, operator== or operator != make sure that:
