@@ -22,7 +22,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
 - [Data](https://github.com/kofifus/F/wiki/Data) - a C# `record` (immutable with value semantics)
 
-  F also provides Data versions of .NET collections with enhanced API ([Collections](https://github.com/kofifus/F/wiki/Collections)):  
+  F also provides Data versions of .NET collections with enhanced API, see [Collections](https://github.com/kofifus/F/wiki/Collections):  
   ```
   record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
 
