@@ -1,17 +1,21 @@
 **Data** - Immutable data types with value semantics.
 <br/><br/>
 
-A Data type is an immutable class with value semantics:
-* implements `IEquatable<T>` (ie a record)
-* all fields and properties are read only `readonly`, `{get;}` or `{get; init;}`. (unless they are non public and marked by `[FIgnore]`)
-* all fields and properties always return the same values. (unless they are non public and marked by `[FIgnore]`)
-* `GetHashCode()` always return the same value
+A Data type is an immutable class with value semantics having the following properties:
+
+* Implemented as a C# `record` 
+* All fields and properties are read only (unless they are non public and marked by `[FIgnore]`)
+* All fields and properties always hold the same value for the lifetime of the object (unless they are non public and marked by `[FIgnore]`)
+* All method arguments are themselves Data (unless marked by `[FIgnore]`)
+
+If the record overrides Equals, GetHashCode, operator== or operator != make sure that:
 * `Equals(o2)` returns true if and only if:
   - this and o2 are of the exact same type (equal `GetType()` )
   - all fields and properties of this and o2 always return equal values. (unless they are non public and marked by `[FIgnore]`)
   - `o2.GetHashCode()` always return the same value as `this.GetHashCode()`
 * `operator==(o1, o2)` always returns the same as `object.Equals(o1, o2)`
 * `operator!=(o1, o2)` always returns the same as `!object.Equals(o1, o2)`
+* `GetHashCode()` always return the same value
 <br/>
 
 `[FIgnore]` allows Data objects to have non-public mutable members. This is often used to cache values the first time they are calculated (ie the hashcode). In this case care should be taken that `Equals` and `GetHashCode` still provide correct value semantics.
