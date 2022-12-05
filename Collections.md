@@ -70,7 +70,7 @@ Wrapper around ImmutableHashSet
 `static Set<T> operator -(Set<T> o, IEnumerable<T> items)` -> remove items (ie, `set -= set2`)  
 `static Set<T> operator -(Set<T> o, Predicate<T> match)` -> remove matching (ie, `set -= (v => v.Name="John")`)  
 <br>
-The following methods are identical to the ones in the underlying `ImmutableHashSet`:  
+The rest of the methods are identical to the ones in the underlying `ImmutableHashSet`:  
 `Add`, `Contains`, `Count`, `Except`, `GetEnumerator`, `Intersect`, `IsEmpty`, `IsProperSubsetOf`, `IsProperSupersetOf`, `IsSubsetOf`, `IsSupersetOf`, `Overlaps`, `Remove`, `SetEquals`, `SymmetricExcept`, `ToBuilder`, `Union`
 
 ## OrderedSet&lt;T&gt;
@@ -102,8 +102,7 @@ Wrapper around ImmutableDictionary
 &nbsp;&nbsp;&nbsp;&nbsp;returns `null` if not found (useful when `TValue` is a non-nullable reference type)
 <br>
 
-The following methods are identical to the ones in the underlying `ImmutableDictionary`:  
-`Add`, `AddRange`, `Contains`, `ContainsKey`, `ContainsValue`, `Count`, `GetEnumerator`, `IsEmpty`, `KeyComparer`, `Keys`, `Remove`, `RemoveRange`, `SetItem`, `SetItems`, `ToBuilder`, `TryGetKey`, `TryGetValue`, `ValueComparer`, `Values`
+The rest of the methods are identical to the ones in the underlying `ImmutableDictionary`:  
 
 ## OrderedMap&lt;TKey,TValue&gt;
 Wrapper around SortedImmutableDictionary  
@@ -130,7 +129,7 @@ Wrapper around ImmutableQueue
 `bool TryPeek([MaybeNullWhen(false)] out T value)` -> peek  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
 <br>
-The following methods are identical to the ones in the underlying `ImmutableList`:  
+The following methods are identical to the ones in the underlying `ImmutableQueue`:  
 `Count`, `Dequeue`, `Enqueue`, `GetEnumerator`, `IsEmpty`
 
 ## Arr&lt;T&gt;
@@ -157,6 +156,4 @@ Wrapper around ImmutableArray
 `bool TryGetValue(int index, [MaybeNullWhen(false)] out T value)` -> get value (ie, `var ok=lst.Get(5, out var v)`),  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)    
 <br>
-The following methods are identical to the ones in the underlying `ImmutableArray`:  
-`Add`, `AddRange`, `As<TOther>`, `AsMemory`, `AsSpan`, `BinarySearch`, `CastArray<TOther>`, `Contains`, `CopyTo`, `CreateRange`, `Exists`, `ForEach`, `GetEnumerator`, `IndexOf`, `Insert`, `InsertRange`, `IsDefault`, `IsDefaultOrEmpty`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Length`, `OfType<TResult>`, `Remove`, `RemoveAll`, `RemoveAt`, `RemoveRange`, `RemoveRange`, `Replace`, `SetItem`, `Sort`, `Sort`, `ToBuilder`
-
+The rest of the methods are identical to the ones in the underlying `ImmutableArray`:  
