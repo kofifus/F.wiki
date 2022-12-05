@@ -4,7 +4,13 @@ The collections are similar to the .NET immutable containers however they have v
 
 In addition these collections have extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
 
-For methods that return an element in the collection or a mutation of the collection, F prefers returning null to throwing exceptions where possible. 
+Each container is available in two forms:
+ * A plain form `Lst<T>`, `Set<T>`, `OrderedSet<T>`,  `Map<TKey, TValue>`, `OrderedMap<TKey, TValue>`, `Que<T>`, `Arr<T>`
+ * A base form `LstBase<TDerived, T>`, `SetBase<TDerived, T>`, `OrderedSetBase<TDerived, T>`,  `MapBase<TDerived, TKey, TValue>`, `OrderedMapBase<TDerived, TKey, TValue>`, `QueBase<TDerived, T>`, `ArrBase<TDerived, T>`
+
+Deriving from a base form of the collection allows the creation of a new unique type, that is if `MyLst` derives from `LstBase<MyLst, T>` then `LstBase<MyLst, T>` and `Lst<T>` are two different types but otherwise have the same interface. This can greatly enhance type safety.
+  
+For methods that return an element in the collection or a mutation of the collection, F prefers returning `null` to throwing exceptions where possible. 
 
 Note that value semantics mean that equality checks (ie using ==) can be expensive. 
 
@@ -12,8 +18,8 @@ Note that value semantics mean that equality checks (ie using ==) can be expensi
 Wrapper around ImmutableList  
 <br>
 `Lst()` -> creates and empty Lst  
-`Lst(params T[] items)` -> creates a Lst from a list of values (ie `new Lst<int>(1, 2, 3)`)  
-`Lst(params IEnumerable<T>?[] items)` -> creates a Lst from other collections  
+`Lst(params T?[] items)` -> creates a Lst from a list of values (ie `new Lst<int>(1, 2, 3)`)  
+`Lst(Lst<T> v)` -> creates a Lst from other collections  
   
 `bool Equals(Lst<T>? obj)` -> value equality (compare all values)  
 `int GetHashCode()` -> value hash code (uses all values)  
@@ -21,9 +27,9 @@ Wrapper around ImmutableList
 `string ToString()` -> comma separated dump of values  
 
 `static Lst<T> operator +(Lst<T> o, T v)` -> add item (ie `lst+v` or `lst+=v`)  
-`static Lst<T> operator +(Lst<T> o, IEnumerable<T> items)` -> add items (ie, `lst += lst2`)  
+`static Lst<T> operator +(Lst<T> o, Lst<T> v items)` -> add items (ie, `lst += lst2`)  
 `static Lst<T> operator -(Lst<T> o, T v)` -> remove item (ie `lst-v` or `lst-=v`)  
-`static Lst<T> operator -(Lst<T> o, IEnumerable<T> items)` -> remove items (ie, `lst -= lst2`)  
+`static Lst<T> operator -(Lst<T> o, Lst<T> v items)` -> remove items (ie, `lst -= lst2`)  
 `static Lst<T> operator -(Lst<T> o, Predicate<T> match)` -> remove matching (ie, `lst -= (v => v.Name="John")`)  
   
 `T? this[int index]` -> get value (ie, `lst[5]`)  
@@ -44,8 +50,7 @@ Wrapper around ImmutableList
 `bool FindLast(Predicate<T> match, [MaybeNullWhen(false)] out T value))` -> find value  
 &nbsp;&nbsp;&nbsp;&nbsp;use this if T is not a non-nullable reference type (ie `long` or `Manager?`)  
 <br>
-The following methods are identical to the ones in the underlying `ImmutableList`:  
-`Add`, `BinarySearch`, `Contains`, `CopyTo`, `CopyTo`, `Count`, `Equals (with comparer)`, `Exists`, `Find`, `FindAll`, `FindIndex`, `FindLast`, `FindLastIndex`, `ForEach`, `GetEnumerator`, `GetRange`, `IndexOf`, `Insert`, `IsEmpty`, `ItemRef`, `LastIndexOf`, `Remove`, `RemoveAll`, `RemoveAt`, `RemoveRange`, `Replace`, `Reverse`, `SetItem`, `Sort`, `ToBuilder`
+The rest of the methods are identical to the ones in the underlying `ImmutableList`.
 
 ## Set&lt;T&gt;
 Wrapper around ImmutableHashSet  
