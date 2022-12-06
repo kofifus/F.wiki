@@ -1,12 +1,14 @@
 Access and mutation of stored Data
-<br/><br/>
+<br/>
 
-The abstract class `State<T>` and the interfaces it inherits provide two ways of accessing a state (internal Data value they hold).<br/>
+The abstract class `State<T>` and the interfaces it inherits provide ways of accessing and mutating the internal Data value held by a state.<br/>
 
-T is assumed to be Data (immutable with value semantics).<br/>
+T is assumed to be [Data](https://github.com/kofifus/F/wiki/Data) (immutable with value semantics).<br/>
 
-Concrete classes deriving from `State<T>` define side effects for access/mutation. Two such classes are provided: `LockedState<T>` implements thread safety via locking, and `JournalingState<T>` which in addition stores state changes for later access/archiving.<br/><br/>
+Concrete classes deriving from `State<T>` define side effects for access/mutation such as thread safety via locking and journaling changes.<br/><br/>
 
+State is accessed in one of two ways:  
+  
 **1**&nbsp;&nbsp;Using the `Val` method of the `IStateVal` interface:
 
 ```
@@ -18,12 +20,12 @@ public interface IStateVal<T> {
 Usage:
 
 ```
-SomeState.Val()
+var currentValue = SomeState.Val()
 ```
 
-`Val` is used to read the state value. As `T` is Data, it cannot be changed so it is not possible to mutate the state using `Val()` result.<br/>
+`Val()` is used to read the state value. As `T` is Data, the result is immutable and so it is not possible to mutate the state using `Val()` result.<br/>
 
-Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked. The <br/>
+Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked.<br/>
 
 Receiving `IStateVal` reference gives a function readonly access to the state.
 <br/><br/>
@@ -43,11 +45,11 @@ public interface IStateRef<T> : IStateIn<T>  {
 Usage:
 
 ```
-SomeState.Ref((ref SomeType val) => { /* do something with val including assigning to it; */ });
-var x= SomeState.Ref((ref SomeType val) => { /* do something with val including assigning to it ; return some value; */ });
+SomeState.Ref((ref SomeType data) => { /* do something with data including assigning to it; */ });
+var x= SomeState.Ref((ref SomeType data) => { /* do something with data including assigning to it ; return some value; */ });
 ```
 
-`Ref` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked.<br/>
+`Ref()` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked.<br/>
 
 Receiving `IStateRef` reference allows a function to mutate a state.
 
@@ -56,17 +58,19 @@ Receiving `IStateRef` reference allows a function to mutate a state.
 ***
 
 <br/><br/>
-To derive a concrete class from `State<T>` implement the methods:
+To create a new type of state derive a concrete class from `State<T>` and implement the methods:
 
 ```
-abstract public void PreAction(in T preState);
-abstract public void PostAction(in T preState, in T postState);
+virtual protected void PreVal() { }
+virtual protected void PostVal() { }
+virtual protected object? PreRef(in T preState) => null; // result will be passed to PostRef
+virtual protected void PostRef(in T preState, in T postState, object? PreData) { }
 ```
 
-`PreAction` can do something before `Ref` access the state - ie acquire a lock, or do some journaling.<br/>
+`PreVal` and `preRef` can do something before `Val` and `Ref` access the state - ie acquire a lock, or do some journaling.<br/>
 
-`PostAction` can do something after `Ref` access the state - ie release lock, or do some journaling.<br/><br/>
-Note that `PostAction` is called even in the case of an exception thrown.<br/>
+`PostVal` and `postVal` can do something after `Val` and `Ref` access the state - ie release lock, or do some journaling.<br/><br/>
+Note that these are called even in the case of an exception thrown.<br/>
 <br/>
  
 `State<T>` also define an internal abstract class `Combine<T2>` which is used by concrete classes to combine two states into one.
@@ -77,7 +81,7 @@ Note that `PostAction` is called even in the case of an exception thrown.<br/>
 
 <br/><br/>
 
-Two concrete implementation of `State<T>` are provided by F:<br/>
+Two concrete implementation of `State<T>` are provided as part of F:<br/>
 
 **LockedState<T>**<br/>
 
@@ -86,17 +90,11 @@ Acquire/release a lock before/after executing `Ref` lambdas assuring they are th
 `LockedState<T1,T2>` - combine two states into one, acquiring/releasing both locks:
 
 ```
-record ProgramState {
-  public LockedState<AddressRecord> Address { get; init; } = new(new());
-  public LockedState<int> Age { get; init; } = new();
-  public LockedState<AddressRecord, int> Details { get; init; }
-
-  public ProgramState() {
-    Details = new(Address, Age); // combine locks
-  }
-}
+LockedState<AddressData> Address = new(new AddressData());
+LockedState<int> Age = new(0);
+LockedState<AddressData, int> Details = new(Address, Age); // combine locks
  
-ProgramState.Details.Ref((ref AddressRecord address, ref Age age) => {
+Details.Ref((ref AddressData address, ref Age age) => {
    // both locks for Address and Age are now locked
    address.Street = "st";
    age = 56;
