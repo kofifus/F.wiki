@@ -7,26 +7,25 @@ T is assumed to be Data (immutable with value semantics).<br/>
 
 Concrete classes deriving from `State<T>` define side effects for access/mutation. Two such classes are provided: `LockedState<T>` implements thread safety via locking, and `JournalingState<T>` which in addition stores state changes for later access/archiving.<br/><br/>
 
-**1**&nbsp;&nbsp;Using the `Val` property of the `IStateVal` interface:
+**1**&nbsp;&nbsp;Using the `Val` method of the `IStateVal` interface:
 
 ```
 public interface IStateVal<T> {
-  T Val { get; }
+  T Val();
 }
 ```
 
 Usage:
 
 ```
-SomeState.Val
+SomeState.Val()
 ```
 
-`Val` is used to read the state value. As `T` is Data, it cannot be changed so `Val` cannot change the state.<br/>
+`Val` is used to read the state value. As `T` is Data, it cannot be changed so it is not possible to mutate the state using `Val()` result.<br/>
 
+Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked. The <br/>
 
-No side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked when calling `Val`, so that for example in the case of a `LockedState`, the value returned by `Val` can become stale if the state is modified (using `Ref`).<br/>
-
-Passing `IStateVal` reference gives a function readonly access to a possible stale state.
+Receiving `IStateVal` reference gives a function readonly access to the state.
 <br/><br/>
 
 **2**&nbsp;&nbsp;Using the `Ref` method of the `IStateRef` interface:
@@ -48,9 +47,9 @@ SomeState.Ref((ref SomeType val) => { /* do something with val including assigni
 var x= SomeState.Ref((ref SomeType val) => { /* do something with val including assigning to it ; return some value; */ });
 ```
 
-`Ref` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) _are_ invoked.<br/>
+`Ref` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked.<br/>
 
-Passing `IStateRef` reference allows function to mutate a state.
+Receiving `IStateRef` reference allows a function to mutate a state.
 
 <br/><br/>
 
