@@ -81,7 +81,7 @@ Note that these are called even in the case of an exception thrown.<br/>
 
 <br/><br/>
 
-Two concrete implementation of `State<T>` are provided as part of F:<br/>
+Three concrete implementation of `State<T>` are provided as part of F:<br/>
 
 **LockedState<T>**<br/>
 
@@ -90,8 +90,8 @@ Acquire/release a lock before/after executing `Ref` lambdas assuring they are th
 `LockedState<T1,T2>` - combine two states into one, acquiring/releasing both locks:
 
 ```
-LockedState<AddressData> Address = new(new AddressData());
-LockedState<int> Age = new(0);
+LockedState<AddressData> Address = new(new AddressData("33 Victoria St"));
+LockedState<int> Age = new(25);
 LockedState<AddressData, int> Details = new(Address, Age); // combine locks
  
 Details.Ref((ref AddressData address, ref Age age) => {
@@ -105,5 +105,8 @@ Details.Ref((ref AddressData address, ref Age age) => {
 
 **JournalingState<T>**<br/>
 
-An example of both locking and journaling state changes. As the state mutates a public `Seq<T>` accumulate the history of previous values which can then be inspected or archived.
+Same as `LockedState` but also includes journaling state changes. As the state mutates a public `Seq<T>` accumulate the history of previous values which can then be inspected or archived.
 
+**ObserverState<T>**<br/>
+
+allow registering events that get invoked before/after a Ref
