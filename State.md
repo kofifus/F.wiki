@@ -109,4 +109,4 @@ Same as `LockedState` but also includes journaling state changes. As the state m
 
 **ObserverState<T>**<br/>
 
-allow registering events that get invoked before/after a Ref
+allow registering events that get invoked before/after a mutation
