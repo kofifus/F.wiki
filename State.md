@@ -20,7 +20,7 @@ public interface IStateVal<T> {
 Usage:
 
 ```
-var currentValue = SomeState.Val()
+var currentValue = SomeState.Val();
 ```
 
 `Val()` is used to read the state value. As `T` is Data, the result is immutable and so it is not possible to mutate the state using `Val()` result.<br/>
@@ -36,7 +36,8 @@ Receiving `IStateVal` reference gives a function readonly access to the state.
 public delegate void ActionRef<T>(ref T r1);
 public delegate RES FuncRef<T, RES>(ref T r1);
 
-public interface IStateRef<T> : IStateIn<T>  {
+public interface IStateRef<T> {
+  T Val();
   void Ref(ActionRef<T> f);
   TRES Ref<TRES>(FuncRef<T, TRES> f);
 }
@@ -45,6 +46,7 @@ public interface IStateRef<T> : IStateIn<T>  {
 Usage:
 
 ```
+var currentValue = SomeState.Val();
 SomeState.Ref((ref SomeType data) => { /* do something with data including assigning to it; */ });
 var x= SomeState.Ref((ref SomeType data) => { /* do something with data including assigning to it ; return some value; */ });
 ```
@@ -109,4 +111,13 @@ Same as `LockedState` but also includes journaling state changes. As the state m
 
 **ObserverState<T>**<br/>
 
-allow registering events that get invoked before/after a mutation
+Allows registering events that get invoked before/after a mutation
+<br/><br/>
+
+***
+
+<br/><br/>
+
+Lenses
+
+
