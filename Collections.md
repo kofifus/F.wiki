@@ -1,14 +1,14 @@
-Data versions of common collections with added features. 
+[Data](https://github.com/kofifus/F/wiki/Data) versions of common collections with added features. 
 
 The collections are similar to the .NET immutable containers however they have value semantics and therefore qualify as Data.
 
-In addition these collections have extra features to make them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors.
+In addition these collections have extra features that makes them more convenient to use. In particular they use operator overloading for basic operations (add/remove etc) and additional constructors, and have easier indexing operators.
 
 Each container is available in two forms:
  * A plain form `Lst<T>`, `Set<T>`, `OrderedSet<T>`,  `Map<TKey, TValue>`, `OrderedMap<TKey, TValue>`, `Que<T>`, `Arr<T>`
  * A base form `LstBase<TDerived, T>`, `SetBase<TDerived, T>`, `OrderedSetBase<TDerived, T>`,  `MapBase<TDerived, TKey, TValue>`, `OrderedMapBase<TDerived, TKey, TValue>`, `QueBase<TDerived, T>`, `ArrBase<TDerived, T>`
 
-Deriving from a base form of the collection allows the creation of a new unique type, that is if `MyLst` derives from `LstBase<MyLst, T>` then `LstBase<MyLst, T>` and `Lst<T>` are two different types but otherwise have the same interface. This can greatly enhance type safety.
+Deriving from a base form of the collection allows the creation of a new unique type, that is if `MyLst<T>` derives from `LstBase<MyLst, T>` then `MyLst<T>` and `Lst<T>` are two different types but otherwise have the same interface. This can greatly enhance type safety.
   
 For methods that return an element in the collection or a mutation of the collection, F prefers returning `null` to throwing exceptions where possible. 
 
