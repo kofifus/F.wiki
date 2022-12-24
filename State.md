@@ -108,10 +108,18 @@ Details.Ref((ref AddressData address, ref Age age) => {
 **JournalingState<T>**<br/>
 
 Same as `LockedState` but also includes journaling state changes. As the state mutates a public `Seq<T>` accumulate the history of previous values which can then be inspected or archived.
+   
+<br/>
 
 **ObserverState<T>**<br/>
 
-Allows registering events that get invoked before/after a mutation
+Allows registering events that get invoked before/after a mutation:
+
+```
+var EmployeesObserverState = new ObserverState<EmployeesMapData>(new());
+EmployeesObserverState.PostRefEvent += (preVal, postVal) => Log($"EmployeesObserverState {preVal} => {postVal}");  
+EmployeesObserverState.Ref((ref EmployeesMapData map) => { map += ("Dave", dave); });
+```
 <br/><br/>
 
 ***
