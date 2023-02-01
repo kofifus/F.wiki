@@ -42,12 +42,12 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   repository += ("dave", newDaveData); 
   ```
   Notes:
-  - `SetBase` is the base class for the F version of ImmutableHashSet - `Set`, one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
+  - `SetBase` is the base class for `Set` (the F version of ImmutableHashSet), one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
   - Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having to   
     manually create a new record that composes a `Set`. 
   - As `PhonesData` is Data (immutable with value semantics), `EmployeeData` is Data as well and so can be   
     ie stored in a `Set` or be itself a key in a `Map`.
-  - `EmployeesMapData` is Data dictionary mapping name to `EmployeeData`.
+  - `EmployeesMapData` is Data dictionary (`Map`) mapping name to `EmployeeData`.
   - Note the use of `+=` to add a (key, value) to repository . `F` collections prefer operator overloading   
     for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient   
     for immutable types. For Map '+' will overwrite existing values.
@@ -69,10 +69,11 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   ```
   Notes:
   - using a `LockedState` makes access and mutation of `johnState` thread safe.
-  - `JohnStateVal` is a thread safe read-only access to the State that can be passed around.  
+  - `JohnStateVal` is a thread safe read-only access to the State that can be passed around. 
   - `.Val()` temporarily locks the state and returns it's current (immutable) value.
   - `JohnStateRef` is a thread safe read/write access to the State that can be passed around.
   - `.Ref()` locks the state to allow mutation.   
+  - `.ToIVal` and `.ToIRef` are recommended but optional and serve to make the intention (read-only vs read/write) explicit. 
 <br/>
 
 - [Logic](https://github.com/kofifus/F/wiki/Logic) - a C# `class` that is initialized with access to specific states, this saves passing the state to each API call  
@@ -108,10 +109,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
     public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val()[name];
 
-    public PhonesData GetEmployeePhones(string name) {
-      var employee = GetEmployee(name);
-      return employee is object ? employee.Phones : new();
-    }
+    public PhonesData? GetEmployeePhones(string name) => GetEmployee(name)?.Phones;
   }
   ```
   Notes:
