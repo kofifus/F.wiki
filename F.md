@@ -20,51 +20,66 @@ of mutable classes. This makes coding in a 'functional' paradigm difficult:
 Newer language features (records, refs, lambdas etc) allow better functional programming in C#.   
 **F** Introduces a clear separation between State, Data and Logic along with support mechanisms:<br/>
 
-- [Data](https://github.com/kofifus/F/wiki/Data) - a C# `record` (immutable with value semantics)
+- [Data](https://github.com/kofifus/F/wiki/Data) 
 
-  F also provides Data versions of .NET collections with enhanced API, see [Collections](https://github.com/kofifus/F/wiki/Collections):  
+  Data are immutable types with value semantics (including for == and !=) implemented as C# records.  
+  F also provides Data versions of .NET collections with enhanced API, see [Collections](https://github.com/kofifus/F/wiki/Collections): 
+     
   ```
-  record ConfigData(string PhoneCountryPrefix, int MaxEmployees);
+  record EmployeeData(string Name, Set<string> Phones);
+  ```
+  `Set` is the F version of `ImmutableHashSet` and is itself Data and so can be ie stored in a `Set` or be itself a key in a `Map` (dictionary).  
+  <br/>
 
+  ```
   record PhonesData : SetBase<PhonesData, string> {
     public PhonesData() : base() { }
     public PhonesData(params string[] phones) : base(phones) { }
   }
 
-  record EmployeeData(string Name, int Age, PhonesData Phones);
+  record EmployeeData(string Name, PhonesData Phones);
 
+  var employeeList = new Lst<EmployeeData>(); 
+  ```
+  `SetBase` is the base class for `Set` (the F version of `ImmutableHashSet`), Inheriting `SetBase` (rather than using `Set` directly) makes `PhonesData` a separate type without having to manually create a new record that composes a `Set`. 
+
+  `Lst` is the F Data version of `ImmutableList`.  
+  <br/>    
+
+  ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
   var daveData = new EmployeeData("Dave", 30, new("65321457"));
   var newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
 
   var repository = new EmployeesMapData(("dave", daveData));
-  repository += ("dave", newDaveData); 
+  repository += ("dave", newDaveData);
+  var dave = repository["dave"];
+  if (dave is null) return;
   ```
-  Notes:
-  - `SetBase` is the base class for `Set` (the F version of ImmutableHashSet), one of the F [collections](https://github.com/kofifus/F/wiki/Collections). 
-  - Inheriting `SetBase` (rather than using `Set`) makes `PhonesData` a separate type without having to   
-    manually create a new record that composes a `Set`. 
-  - As `PhonesData` is Data (immutable with value semantics), `EmployeeData` is Data as well and so can be   
-    ie stored in a `Set` or be itself a key in a `Map`.
-  - `EmployeesMapData` is Data dictionary (`Map`) mapping name to `EmployeeData`.
-  - Note the use of `+=` to add a (key, value) to repository . `F` collections prefer operator overloading   
-    for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient   
-    for immutable types. For Map '+' will overwrite existing values.
+  `MapBase` is the base class for `Map` (the F version of `ImmutableDictionary`)  
+    
+  Note the use of `+` to add to `Phones` and `+=` to add to `repository` . `F` collections prefer operator overloading  
+  for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient  
+  for immutable types. For `Map` '+' will overwrite existing values.
+
+  Also note the index operator returning `T?` is preferred over `TryGetValue` for non-nullable reference 
+  types as it is more natural.  
+  `TryGetValue` is still available for nullable reference types or value types.
 <br/>
 
 - [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IStateVal` or `IStateRef`  
 
   to provide explicit clear API  for creating, accessing and mutating the state:
   ```
-  var johnState = new LockedState<EmployeeData>(new("John", 35, new()); 
+  var johnState = new LockedState<EmployeeData>(new("John", new()); 
   
   IStateVal<EmployeeData> JohnStateVal = johnState.ToIVal;
   EmployeeData johnData = JohnStateVal.Val(); 
 
   IStateRef<EmployeeData> JohnStateRef = johnState.ToIRef;
   JohnStateRef.Ref((ref EmployeeData johnData) => {
-    johnData = johnData with { Age=40 };
+    johnData = johnData with { Phones = johnData.Phones + "78901234" };
   }); 
   ```
   Notes:
@@ -148,81 +163,3 @@ Inevitably in many cases, some .NET types that are not `Data` have to be used. I
 is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State`.  
 Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not   
 immutable) and have to be managed carefully using `[FIgnore]`. 
-<br><br>
-## Example
-
-<br>
-
-**Main:**
-```
-class Program {
-  public static EmployeesModule Employees { get; private set; } = null!; // singleton
-  static JournalLockedState<ConfigData> ConfigState = null!;
-
-  static void Init() {
-    F.Data.AssertF(); // test for F compliance in debug mode
-
-    // create a locking (thread safe) journaling state holding configuration
-    var defaultConfig = new ConfigData("+61", 100);
-    ConfigState = new(defaultConfig);
-
-    // create a locking (thread safe) state for the employees repository
-    var employeesMapState = new LockedState<EmployeesMapData>(new());
-
-    // initilize a module for managing employeesMapState
-    Employees = new(employeesMapState.ToIRef, ConfigState.ToIVal);
-  }
-
-  static void Main() {
-    Init();
-
-    // create some Data lists
-    var a = new Lst<int>(1, 2, 3);
-    var b = new Lst<int>(1, 2, 3);
-    Log($"{a.Equals(b)}"); // true
-    Log($"{a == b}"); // true
-
-
-    // create two employees
-    var dave = new EmployeeData("Dave", 30, new("+65321457"));
-    var john = dave with { Name = "John" };
-
-    // add Dave and John to the repository (employeesMapState)
-    Employees.AddEmployee(dave);
-    Employees.AddEmployee(john);
-
-    // get John from the repository
-    var repJohn = Employees.Val["John"];
-    if (repJohn is null) return;
-
-    Log($"{ReferenceEquals(john, repJohn)}"); // true
-    Log($"{ReferenceEquals(john, Employees.GetEmployee("John"))}"); // true
-    Log($"{john == repJohn}"); // true
-
-    // add phone to the John record in the repository
-    Employees.AddEmployeePhone("John", "4137123");
-    var repJohnNew = Employees.GetEmployee("John");
-    if (repJohnNew is null) return;
-    Log($"{repJohn == repJohnNew}"); // false
-
-    var repJohnPhones = Employees.GetEmployeePhones("John");
-    Log(string.Join(",", repJohnPhones)); // +65321457,+614137123
-
-    // Create a lense to a field of the config state
-    var phonePrefixValLens = ConfigState.Lens(c => c.PhoneCountryPrefix); // lens to PhoneCountryPrefix
-    Log(phonePrefixValLens.Val()); // "+61"
-
-    // update configuration MaxEmployees 
-    ConfigState.Ref((ref ConfigData configData) => configData = configData with { MaxEmployees = 50 }); 
-
-    // show the configuration change journal
-    Log(ConfigState.Journal.ToString('\n'));
-    //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 100 }
-    //  ConfigData { PhoneCountryPrefix = +61, MaxEmployees = 50 }
-  }
-
-  static void Log(string s) { Console.WriteLine(s); }
-}
-```
-
-
