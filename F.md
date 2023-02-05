@@ -41,7 +41,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
   var employeeList = new Lst<EmployeeData>(); 
   ```
-  `SetBase` is the base class for `Set` (the F version of `ImmutableHashSet`), Inheriting `SetBase` (rather than using `Set` directly) makes `PhonesData` a separate type without having to manually create a new record that composes a `Set`. 
+  `SetBase` is the base class for `Set`, Inheriting `SetBase` (rather than using `Set` directly) makes `PhonesData` a separate type without having to manually create a new record that composes a `Set`. 
 
   `Lst` is the F Data version of `ImmutableList`.  
   <br/>    
@@ -49,7 +49,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
-  var daveData = new EmployeeData("Dave", 30, new("65321457"));
+  var daveData = new EmployeeData("Dave", new("65321457"));
   var newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
 
   var repository = new EmployeesMapData(("dave", daveData));
@@ -60,8 +60,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   `MapBase` is the base class for `Map` (the F version of `ImmutableDictionary`)  
     
   Note the use of `+` to add to `Phones` and `+=` to add to `repository` . `F` collections prefer operator overloading  
-  for adding/removing  (in the same way that basic `string` does) as they are more suitable and convenient  
-  for immutable types. For `Map` '+' will overwrite existing values.
+  for adding/removing as they are more suitable and convenient for immutable types.  
+  For `Map` '+' will overwrite existing values.
 
   Also note the index operator returning `T?` is preferred over `TryGetValue` for non-nullable reference 
   types as it is more natural.  
