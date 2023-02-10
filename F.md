@@ -49,7 +49,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   ```
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
-  var daveData = new EmployeeData("Dave", new("65321457"));
+  var daveData = new EmployeeData("Dave", new PhonesData("65321457"));
   var newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
 
   var repository = new EmployeesMapData(("dave", daveData));
@@ -104,13 +104,6 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
     public EmployeesMapData Val() => EmployeesMapState.Val();
 
-    public void AddEmployee(EmployeeData employee) {
-      EmployeesMapState.Ref((ref EmployeesMapData employeesMap) => {
-        if (employeesMap.Count > ConfigState.Val().MaxEmployees) return; 
-        employeesMap+= (employee.Name, employee); 
-      });
-    }
-
     public bool AddEmployeePhone(string name, string phone) {
       return EmployeesMapState.Ref((ref EmployeesMapData employeesMap) => {
         var employee = employeesMap[name];
@@ -122,9 +115,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
       });
     }
 
-    public EmployeeData? GetEmployee(string name) => EmployeesMapState.Val()[name];
-
-    public PhonesData? GetEmployeePhones(string name) => GetEmployee(name)?.Phones;
+    public PhonesData? GetEmployeePhones(string name) => EmployeesMapState.Val()[name]?.Phones;
   }
   ```
   Notes:
