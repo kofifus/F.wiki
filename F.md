@@ -41,7 +41,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
   var employeeList = new Lst<EmployeeData>(); 
   ```
-  `SetBase` is the base class for `Set`, Inheriting `SetBase` (rather than using `Set` directly) makes `PhonesData` a separate type without having to manually create a new record that composes a `Set`. 
+  `SetBase` is the base class for `Set`, Inheriting `SetBase` (rather than using `Set` directly) makes `PhonesData` a  
+  separate type to encourage type safety.  
 
   `Lst` is the F Data version of `ImmutableList`.  
   <br/>    
@@ -72,7 +73,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
   to provide explicit clear API  for creating, accessing and mutating the state:
   ```
-  var johnState = new LockedState<EmployeeData>(new("John", new()); 
+  var johnData = new EmployeeData("John", new());
+  var johnState = new LockedState<EmployeeData>(johnData); 
   
   IStateVal<EmployeeData> JohnStateVal = johnState.ToIVal;
   EmployeeData johnData = JohnStateVal.Val(); 
@@ -82,13 +84,15 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
     johnData = johnData with { Phones = johnData.Phones + "78901234" };
   }); 
   ```
-  Notes:
-  - using a `LockedState` makes access and mutation of `johnState` thread safe.
-  - `JohnStateVal` is a thread safe read-only access to the State that can be passed around. 
-  - `.Val()` temporarily locks the state and returns it's current (immutable) value.
-  - `JohnStateRef` is a thread safe read/write access to the State that can be passed around.
-  - `.Ref()` locks the state to allow mutation.   
-  - `.ToIVal` and `.ToIRef` are recommended but optional and serve to make the intention (read-only vs read/write) explicit. 
+  Using a `LockedState` makes access and mutation of `johnState` thread safe (by acquiring a lock).
+
+  `JohnStateVal` is a thread safe read-only access to the State that can be passed around.  
+  `.Val()` temporarily locks the state and returns it's current (immutable) value.  
+  <br>
+  `JohnStateRef` is a thread safe read/write access to the State that can be passed around.  
+  `.Ref()` locks the state to allow mutation. Importantly it is the _only_ way to mutate the Data in a `johnState `.  
+  <br>
+  `.ToIVal` and `.ToIRef` are recommended but optional and serve to make the intention (read-only vs read/write) explicit. 
 <br/>
 
 - [Logic](https://github.com/kofifus/F/wiki/Logic) - a C# `class` that is initialized with access to specific states, this saves passing the state to each API call  
@@ -104,6 +108,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
 
     public EmployeesMapData Val() => EmployeesMapState.Val();
 
+    public PhonesData? GetEmployeePhones(string name) => Val()[name]?.Phones;
+
     public bool AddEmployeePhone(string name, string phone) {
       return EmployeesMapState.Ref((ref EmployeesMapData employeesMap) => {
         var employee = employeesMap[name];
@@ -114,23 +120,23 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
         return true;
       });
     }
-
-    public PhonesData? GetEmployeePhones(string name) => EmployeesMapState.Val()[name]?.Phones;
   }
   ```
-  Notes:
-  - `EmployeeModule` is a Logic class - it's only (private) fields are the `States` that its  
-    methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState`  
-    and a Val (read only) access to `ConfigState`.
-  - `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method,  
-    this is a common (but optional) design decision. 
-  - `AddEmployee` uses `Ref` to acquire a reference access to mutate `EmployeesMapState` (ie add/set  
-    an employee). Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a  
-    `LockedState` this operation is threadsafe (a lock is acquired internally). 
-  - `AddEmployeePhone` uses `ConfigState.Val` to get the current value of `PhoneCountryPrefix` and  
-    then uses a `Ref` to mutate `EmployeesMapState`. `Ref` here also returns a value to the surrounding scope.
-  - `GetEmployee` and `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`.
-  - `EmployeesMapData` `Map` index operator returns null when the item is not found 
+  `EmployeeModule` is a Logic class - it's only (private & readonly) fields are the `States` that its  
+  methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState`  
+  and a Val (read only) access to `ConfigState`.  
+  <br/>
+  `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method,  
+  this is a common (but optional) design decision.  
+  <br/>
+  `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`.  
+  `Map` index operator returns null when the item is not found.  
+  <br/>
+  `AddEmployeePhone` uses a `Ref` to mutate `EmployeesMapState`. `Ref` here also returns a value  
+  to the surrounding scope.  
+  Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
+  this operation is threadsafe (a lock is acquired internally).  
+  <br/>
 <br/>
 
 - [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
