@@ -69,18 +69,17 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   `TryGetValue` is still available for nullable reference types or value types.
 <br/>
 
-- [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IStateVal` or `IStateRef`  
+- [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IState` or `IReadOnlyState`   
 
   to provide explicit clear API  for creating, accessing and mutating the state:
   ```
   var johnData = new EmployeeData("John", new());
   var johnState = new LockedState<EmployeeData>(johnData); 
   
-  IStateVal<EmployeeData> JohnStateVal = johnState.ToIVal;
+  IReadOnlyState<EmployeeData> JohnStateVal = johnState.ToIReadOnlyState;
   EmployeeData johnData = JohnStateVal.Val(); 
 
-  IStateRef<EmployeeData> JohnStateRef = johnState.ToIRef;
-  JohnStateRef.Ref((ref EmployeeData johnData) => {
+  JohnState.Set((ref EmployeeData johnData) => {
     johnData = johnData with { Phones = johnData.Phones + "78901234" };
   }); 
   ```
@@ -92,7 +91,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   `JohnStateRef` is a thread safe read/write access to the State that can be passed around.  
   `.Ref()` locks the state to allow mutation. Importantly it is the _only_ way to mutate the Data in a `johnState `.  
   <br>
-  `.ToIVal` and `.ToIRef` are recommended but optional and serve to make the intention (read-only vs read/write) explicit. 
+  `.ToIReadOnlyState` and `.ToIState` are recommended but optional and serve to make the intention (read-only vs read/write) explicit. 
 <br/>
 
 - [Logic](https://github.com/kofifus/F/wiki/Logic) - a C# `class` that is initialized with access to specific states, this saves passing the state to each API call  
