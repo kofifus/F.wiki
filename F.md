@@ -69,9 +69,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   `TryGetValue` is still available for nullable reference types or value types.
 <br/>
 
-- [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IState` or `IReadOnlyState`   
-
-  to provide explicit clear API  for creating, accessing and mutating the state:
+- [State](https://github.com/kofifus/F/wiki/State) - an instance of a class implementing `IState` or `IReadOnlyState` to provide an explicit  
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;clear API  for creating, accessing and mutating the state:
   ```
   var johnData = new EmployeeData("John", new());
   var johnState = new LockedState<EmployeeData>(johnData); 
@@ -106,15 +105,15 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
     public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
       => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
 
-    public EmployeesMapData Val() => EmployeesMapState.Val();
+    public EmployeesMapData Val() => EmployeesMapState.Get();
 
-    public PhonesData? GetEmployeePhones(string name) => Val()[name]?.Phones;
+    public PhonesData? GetEmployeePhones(string name) => EmployeesMapState.Get()[name]?.Phones;
 
     public bool AddEmployeePhone(string name, string phone) {
-      return EmployeesMapState.Ref((ref EmployeesMapData employeesMap) => {
+      return EmployeesMapState.Set(ref EmployeesMapData employeesMap) => {
         var employee = employeesMap[name];
         if (employee is null) return false;
-        var newPhone = ConfigState.Val().PhoneCountryPrefix + phone;
+        var newPhone = ConfigState.Get().PhoneCountryPrefix + phone;
         var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; 
         employeesMap+= (name, mutatedEmployee);
         return true;
@@ -129,16 +128,15 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method,  
   this is a common (but optional) design decision.  
   <br/>
-  `GetEmployeePhones` uses `Val` to get access to the current value of `Employees`.  
+  `GetEmployeePhones` uses `Get()` to get access to the current value of `Employees`.  
   `Map` index operator returns null when the item is not found.  
   <br/>
-  `AddEmployeePhone` uses a `Ref` to mutate `EmployeesMapState`. `Ref` here also returns a value  
+  `AddEmployeePhone` uses a `Set()` to mutate `EmployeesMapState`. `Set()` here also returns a value  
   to the surrounding scope.  
-  Using `Ref` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
+  Using `Set()` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
   this operation is threadsafe (a lock is acquired internally).  
   <br/>
-<br/>
-
+  <br/>
 - [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
 
   ```
@@ -151,11 +149,10 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   //    Not Logic: BadData.Name.Chars cannot be a basic type
   ```
 
-## Usage
-
-While it will definitely work to mix in elements of `F` into a project, experience have shown it is much   
-better to structure your entire code to decouple Data State and Logic using `F` throughout and calling   
-[AssertF](https://github.com/kofifus/F/wiki/AssertF) for verifying.<br><br>
+  [AssertF](https://github.com/kofifus/F/wiki/AssertF) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
+of `F`  
+into a project, ideally the entire codebase is structured to decouple Data State and Logic using `F` throughout  
+and calling `AssertF` for verifying.<br><br>
 Inevitably in many cases, some .NET types that are not `Data` have to be used. In some of these cases it  
 is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State`.  
 Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not   
