@@ -76,20 +76,21 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   var johnData = new EmployeeData("John", new());
   var johnState = new LockedState<EmployeeData>(johnData); 
   
-  IReadOnlyState<EmployeeData> JohnStateVal = johnState.ToIReadOnlyState;
-  EmployeeData johnData = JohnStateVal.Val(); 
+  IReadOnlyState<EmployeeData> JohnStateRO = johnState.ToIReadOnlyState;
+  EmployeeData johnData = JohnStateRO.Get(); 
 
-  JohnState.Set((ref EmployeeData johnData) => {
+  IState<EmployeeData> JohnStateRW = johnState.ToIState;
+  JohnStateRW.Set((ref EmployeeData johnData) => {
     johnData = johnData with { Phones = johnData.Phones + "78901234" };
   }); 
   ```
   Using a `LockedState` makes access and mutation of `johnState` thread safe (by acquiring a lock).
 
-  `JohnStateVal` is a thread safe read-only access to the State that can be passed around.  
-  `.Val()` temporarily locks the state and returns it's current (immutable) value.  
+  `JohnStateRO` is a thread safe read-only access to the State that can be passed around.  
+  `.Get()` temporarily locks the state and returns it's current (immutable) value.  
   <br>
-  `JohnStateRef` is a thread safe read/write access to the State that can be passed around.  
-  `.Ref()` locks the state to allow mutation. Importantly it is the _only_ way to mutate the Data in a `johnState `.  
+  `JohnStateRW` is a thread safe read/write access to the State that can be passed around.  
+  `.Set()` locks the state to allow mutation. Importantly it is the _only_ way to mutate the Data in a `johnState `.  
   <br>
   `.ToIReadOnlyState` and `.ToIState` are recommended but optional and serve to make the intention (read-only vs read/write) explicit. 
 <br/>
