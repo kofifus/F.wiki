@@ -139,7 +139,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   this operation is threadsafe (a lock is acquired internally).  
   <br/>
   <br/>
-- [AssertF](https://github.com/kofifus/F/wiki/AssertF) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
+- [FValidate](https://github.com/kofifus/F/wiki/FValidate) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
 
   ```
   record BadData(string Name, HashSet<int> Phones);
@@ -151,7 +151,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   //    Not Logic: BadData.Name.Chars cannot be a basic type
   ```
 
-  [FValidate](https://github.com/kofifus/F/wiki/AssertF) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
+  [FValidate](https://github.com/kofifus/F/wiki/FValidate) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
 of `F`  
 into a project, ideally the entire code base is structured to decouple Data State and Logic using `F` throughout  
 and calling `FValidate` for validating.<br><br>
