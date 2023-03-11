@@ -51,12 +51,13 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   record EmployeesMapData : MapBase<EmployeesMapData, string, EmployeeData>;
 
   var daveData = new EmployeeData("Dave", new PhonesData("65321457"));
-  var newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
-
   var repository = new EmployeesMapData(("dave", daveData));
+  
+  var newDaveData = daveData with { Phones = daveData.Phones + "78901234" }; 
   repository += ("dave", newDaveData);
+
   var dave = repository["dave"];
-  if (dave is null) return;
+  if (dave is not null) ...
   ```
   `MapBase` is the base class for `Map` (the F version of `ImmutableDictionary`)  
     
@@ -98,19 +99,21 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;and provides precise access control: 
 
   ```
-  class EmployeesModule {
-    readonly IStateRef<EmployeesMapData> EmployeesMapState;
-    readonly IStateVal<ConfigData> ConfigState;
+  class EmployeesLogic {
+    readonly IState<EmployeesMapData> EmployeesMapState;
+    readonly IReadOnlyState<ConfigData> ConfigState;
 
-    public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState)
-      => (EmployeesMapState, ConfigState) = (employeesMapState, configState);
+    public EmployeesModule(IStateRef<EmployeesMapData> employeesMapState, IStateVal<ConfigData> configState) {
+      EmployeesMapState = employeesMapState;
+      ConfigState) = configState;
+    }
 
     public EmployeesMapData Val() => EmployeesMapState.Get();
 
     public PhonesData? GetEmployeePhones(string name) => EmployeesMapState.Get()[name]?.Phones;
 
     public bool AddEmployeePhone(string name, string phone) {
-      return EmployeesMapState.Set(ref EmployeesMapData employeesMap) => {
+      return EmployeesMapState.Set((ref EmployeesMapData employeesMap) => {
         var employee = employeesMap[name];
         if (employee is null) return false;
         var newPhone = ConfigState.Get().PhoneCountryPrefix + phone;
@@ -121,15 +124,14 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
     }
   }
   ```
-  `EmployeeModule` is a Logic class - it's only (private & readonly) fields are the `States` that its  
-  methods can access/mutate. In this case it has a Ref (mutation) access to `EmployeesMapState`  
-  and a Val (read only) access to `ConfigState`.  
+  `EmployeesLogic` is a Logic class - it's only (private & readonly) fields are the `States` that its  
+  methods can access/mutate. In this case it has a mutation access to `EmployeesMapState` and a  
+  read only access to `ConfigState`.  
   <br/>
-  `EmployeeModule` provides public read-only access to it's private state(s) via the `Val()` method,  
+  `EmployeesLogic` provides public read-only access to a private state via the `Val()` method,  
   this is a common (but optional) design decision.  
   <br/>
   `GetEmployeePhones` uses `Get()` to get access to the current value of `Employees`.  
-  `Map` index operator returns null when the item is not found.  
   <br/>
   `AddEmployeePhone` uses a `Set()` to mutate `EmployeesMapState`. `Set()` here also returns a value  
   to the surrounding scope.  
@@ -142,17 +144,17 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   ```
   record BadData(string Name, HashSet<int> Phones);
 
-  AssertF();  
+  Validator.FValidate();  
   // throws exception: 
   //   Invalid type BadData:
   //    Not Data: BadData.Phones cannot be a class
   //    Not Logic: BadData.Name.Chars cannot be a basic type
   ```
 
-  [AssertF](https://github.com/kofifus/F/wiki/AssertF) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
+  [FValidate](https://github.com/kofifus/F/wiki/AssertF) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
 of `F`  
-into a project, ideally the entire codebase is structured to decouple Data State and Logic using `F` throughout  
-and calling `AssertF` for verifying.<br><br>
+into a project, ideally the entire code base is structured to decouple Data State and Logic using `F` throughout  
+and calling `FValidate` for validating.<br><br>
 Inevitably in many cases, some .NET types that are not `Data` have to be used. In some of these cases it  
 is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State`.  
 Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not   
