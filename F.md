@@ -135,8 +135,8 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   <br/>
   `AddEmployeePhone` uses a `Val((ref ...)` to mutate `EmployeesMapState`. `Val` here also returns a value  
   to the surrounding scope.  
-  Using `Set()` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
-  this operation is threadsafe (a lock is acquired internally).  
+  Using `Val((ref ...)` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
+  this operation is thread-safe (a lock is acquired internally).  
   <br/>
   <br/>
 - [FValidate](https://github.com/kofifus/F/wiki/FValidate) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
