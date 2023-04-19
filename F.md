@@ -77,20 +77,20 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   var johnState = new LockedState<EmployeeData>(johnData); 
   
   IReadOnlyState<EmployeeData> JohnStateRO = johnState.ToIReadOnlyState;
-  EmployeeData johnData = JohnStateRO.Get(); 
+  EmployeeData johnData = JohnStateRO.Val(); 
 
   IState<EmployeeData> JohnStateRW = johnState.ToIState;
-  JohnStateRW.Set((ref EmployeeData johnData) => {
+  JohnStateRW.Val((ref EmployeeData johnData) => {
     johnData = johnData with { Phones = johnData.Phones + "78901234" };
   }); 
   ```
   Using a `LockedState` makes access and mutation of `johnState` thread safe (by acquiring a lock).
 
   `JohnStateRO` is a thread safe read-only access to the State that can be passed around.  
-  `.Get()` temporarily locks the state and returns it's current (immutable) value.  
+  `.Val()` temporarily locks the state and returns it's current (immutable) value.  
   <br>
   `JohnStateRW` is a thread safe read/write access to the State that can be passed around.  
-  `.Set()` locks the state to allow mutation. Importantly it is the _only_ way to mutate the Data in a `johnState `.  
+  `.Val((red ...)` locks the state to allow mutation. Importantly it is the _only_ way to mutate the Data in a `johnState `.  
   <br>
   `.ToIReadOnlyState` and `.ToIState` are recommended but optional and serve to make the intention (read-only vs read/write) explicit. 
 <br/>
@@ -108,15 +108,15 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
       ConfigState) = configState;
     }
 
-    public EmployeesMapData Val() => EmployeesMapState.Get();
+    public EmployeesMapData Val() => EmployeesMapState.Val();
 
-    public PhonesData? GetEmployeePhones(string name) => EmployeesMapState.Get()[name]?.Phones;
+    public PhonesData? GetEmployeePhones(string name) => EmployeesMapState.Val()[name]?.Phones;
 
     public bool AddEmployeePhone(string name, string phone) {
-      return EmployeesMapState.Set((ref EmployeesMapData employeesMap) => {
+      return EmployeesMapState.Val((ref EmployeesMapData employeesMap) => {
         var employee = employeesMap[name];
         if (employee is null) return false;
-        var newPhone = ConfigState.Get().PhoneCountryPrefix + phone;
+        var newPhone = ConfigState.Val().PhoneCountryPrefix + phone;
         var mutatedEmployee = employee with { Phones = employee.Phones + newPhone }; 
         employeesMap+= (name, mutatedEmployee);
         return true;
@@ -131,9 +131,9 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   `EmployeesLogic` provides public read-only access to a private state via the `Val()` method,  
   this is a common (but optional) design decision.  
   <br/>
-  `GetEmployeePhones` uses `Get()` to get access to the current value of `Employees`.  
+  `GetEmployeePhones` uses `Val()` to get access to the current value of `Employees`.  
   <br/>
-  `AddEmployeePhone` uses a `Set()` to mutate `EmployeesMapState`. `Set()` here also returns a value  
+  `AddEmployeePhone` uses a `Val((ref ...)` to mutate `EmployeesMapState`. `Val` here also returns a value  
   to the surrounding scope.  
   Using `Set()` is the _only_ way to change `EmployeesMapState` and because it is a `LockedState`  
   this operation is threadsafe (a lock is acquired internally).  
