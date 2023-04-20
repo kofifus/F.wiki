@@ -30,7 +30,7 @@ Side effects defined by concrete classes deriving from `State<T>` (i.e locking) 
 Receiving `IStateVal` reference gives a function readonly access to the state.
 <br/><br/>
 
-**2**&nbsp;&nbsp;Using the `Ref` method of the `IStateRef` interface:
+**2**&nbsp;&nbsp;Using the `Val` method of the `IStateRef` interface:
 
 ```
 public delegate void ActionRef<T>(ref T r1);
@@ -38,8 +38,8 @@ public delegate RES FuncRef<T, RES>(ref T r1);
 
 public interface IStateRef<T> {
   T Val();
-  void Ref(ActionRef<T> f);
-  TRES Ref<TRES>(FuncRef<T, TRES> f);
+  void Val(ActionRef<T> f);
+  TRES Val<TRES>(FuncRef<T, TRES> f);
 }
 ```
 
@@ -47,8 +47,8 @@ Usage:
 
 ```
 var currentValue = SomeState.Val();
-SomeState.Ref((ref SomeType data) => { /* do something with data including assigning to it; */ });
-var x= SomeState.Ref((ref SomeType data) => { /* do something with data including assigning to it ; return some value; */ });
+SomeState.Val((ref SomeType data) => { /* do something with data including assigning to it; */ });
+var x= SomeState.Val((ref SomeType data) => { /* do something with data including assigning to it ; return some value; */ });
 ```
 
 `Ref()` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked.<br/>
