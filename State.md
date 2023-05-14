@@ -48,10 +48,10 @@ Usage:
 ```
 var currentValue = SomeState.Val();
 SomeState.Val((ref SomeType data) => { /* do something with data including assigning to it; */ });
-var x= SomeState.Val((ref SomeType data) => { /* do something with data including assigning to it ; return some value; */ });
+var x= SomeState.Val((ref SomeType data) => { /* do something with data including assigning to it and return some value; */ });
 ```
 
-`Ref()` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked.<br/>
+`Val()` is used to mutate the state. It accepts a function that takes the state value as a ref. Assigning to the state value inside the lambda modifies the internal state. Side effects defined by concrete classes deriving from `State<T>` (i.e locking) are invoked.<br/>
 
 Receiving `IStateRef` reference allows a function to mutate a state.
 
