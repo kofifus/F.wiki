@@ -151,7 +151,7 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   //    Not Logic: BadData.Name.Chars cannot be a basic type
   ```
 
-  [Validator](https://github.com/kofifus/F/wiki/FValidate) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
+  [Validator](https://github.com/kofifus/F/wiki/Validator) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
 of `F`  
 into a project, ideally the entire code base is structured to decouple Data State and Logic using `F` throughout  
 and calling `Validator.Run()` for validating.<br><br>
