@@ -139,19 +139,16 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   this operation is thread-safe (a lock is acquired internally).  
   <br/>
   <br/>
-- [FValidate](https://github.com/kofifus/F/wiki/FValidate) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
+- [Validator](https://github.com/kofifus/F/wiki/Validator) Debug time verifier that checks all types in the assembly adhere to the State/Data/Logic separation:
 
   ```
   record BadData(string Name, HashSet<int> Phones);
 
-  Validator.FValidate();  
-  // throws exception: 
-  //   Invalid type BadData:
-  //    Not Data: BadData.Phones cannot be a class
-  //    Not Logic: BadData.Name.Chars cannot be a basic type
+  Validator.Run();  
+  // throws exception: Data record BadData member Phones cannot be a class
   ```
 
-  [Validator](https://github.com/kofifus/F/wiki/Validator) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
+  The Validator though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
 of `F`  
 into a project, ideally the entire code base is structured to decouple Data State and Logic using `F` throughout  
 and calling `Validator.Run()` for validating.<br><br>
