@@ -22,4 +22,4 @@ Func<Type, bool> razorCompilerGenerated = type => razorCompiledTypes.Contains(ty
 F.Validator.Run(razorCompilerGenerated);
 ```
 
-`ApproveFunc` if given will force `Validator.Run` to treat all types for which it returns `true` as if they were Data (and so are accepted types for Fields etc). Use with caution.
+`approvedDataFunc` if given will force `Validator.Run` to treat all types for which it returns `true` as if they were Data (and so are accepted types for Fields etc). Use with caution.
