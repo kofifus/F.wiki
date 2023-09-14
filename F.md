@@ -151,10 +151,10 @@ Newer language features (records, refs, lambdas etc) allow better functional pro
   //    Not Logic: BadData.Name.Chars cannot be a basic type
   ```
 
-  [FValidate](https://github.com/kofifus/F/wiki/FValidate) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
+  [Validator](https://github.com/kofifus/F/wiki/FValidate) though optional is in many ways the heart of `F`. While it will definitely work to mix in elements 
 of `F`  
 into a project, ideally the entire code base is structured to decouple Data State and Logic using `F` throughout  
-and calling `FValidate` for validating.<br><br>
+and calling `Validator.Run()` for validating.<br><br>
 Inevitably in many cases, some .NET types that are not `Data` have to be used. In some of these cases it  
 is possible to encapsulate these types inside a `Data` type and move their mutable part to a `State`.  
 Other types cannot be converted (ie classes inheriting `EntityFrameworkCore.DbContext` which is not   
