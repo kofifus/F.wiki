@@ -9,8 +9,9 @@ Inevitably some framework classes have to be used which break `F` rules (mutable
  
 For classes inheriting `DbContext` it is best to manually turn them from classes to records.
 
-`customIgnoreFunc` if given will force `Validator.Run` treat all types for which it returns `true` as if they were marked with `[FIgnore]`. A sample case is ignoring compiler generated Razor types whose code is not available:
+`customIgnoreFunc` if given will force `Validator.Run` treat all types for which it returns `true` as if they were marked with `[FIgnore]`. 
 
+In the below sample we ignore compiler generated Razor types and Page model types as their code is not available to be manually marked with [FIgnore]. 
 ```
 var razorCompiledTypes = Assembly.GetExecutingAssembly().CustomAttributes
   .Where(customAttributeData => customAttributeData.AttributeType.Name == "RazorCompiledItemAttribute")
@@ -18,8 +19,12 @@ var razorCompiledTypes = Assembly.GetExecutingAssembly().CustomAttributes
   .Where(constructorArguments => constructorArguments.Any())
   .Where(constructorArguments => constructorArguments[0].Value is Type)
   .Select(constructorArguments => (constructorArguments[0].Value as Type)!);
-Func<Type, bool> razorCompilerGenerated = type => razorCompiledTypes.Contains(type);
-F.Validator.Run(razorCompilerGenerated);
+
+bool razorCompilerGenerated(Type type) => razorCompiledTypes.Contains(type);
+bool inheritsPageModel(Type type) => typeof(Microsoft.AspNetCore.Mvc.RazorPages.PageModel).IsAssignableFrom(type);
+
+F.Validator.Run(t => razorCompilerGenerated(t) || inheritsPageModel(t));
 ```
 
-`approvedDataFunc` if given will force `Validator.Run` to treat all types for which it returns `true` as if they were Data (and so are accepted types for Fields etc). Use with caution.
+`approvedDataFunc` if given will force `Validator.Run` to treat all types for which it returns `true` as if they were Data (and so are accepted types for Fields etc). Use with caution, it is always better to wrap a type with a record that is F Data compliant (immutable with value semantics).
+
