@@ -3,6 +3,8 @@ Access and mutation of stored Data
 
 The abstract class `State<T>` and the interfaces it inherits provide ways of accessing and mutating the internal Data value held by a state.<br/>
 
+States are only allowed as members of Logic classes and parameteres to Logic classes constructors.<br/>
+
 T is assumed to be [Data](https://github.com/kofifus/F/wiki/Data) (immutable with value semantics).<br/>
 
 Concrete classes deriving from `State<T>` define side effects for access/mutation such as thread safety via locking and journaling changes.<br/><br/>
